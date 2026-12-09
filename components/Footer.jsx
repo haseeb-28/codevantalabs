@@ -17,9 +17,9 @@ export default function Footer() {
       <div className="glass-dark mx-auto max-w-[76rem] rounded-[2rem] px-5 sm:px-8 lg:px-10">
         <div className="grid gap-9 py-9 sm:grid-cols-2 lg:grid-cols-[1.25fr_0.85fr_1fr] lg:gap-12 lg:py-12">
           <div className="min-w-0 sm:col-span-2 lg:col-span-1">
-            <Logo size={36} dark />
+            <Logo href="/#top" size={36} dark />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-300">{site.description}</p>
-            <a href={site.quote.href} className="btn btn-primary btn-sm mt-5">
+            <a href={`/${site.quote.href}`} className="btn btn-primary btn-sm mt-5">
               {site.quote.label}
               <Icon name="arrowRight" className="h-4 w-4" />
             </a>
@@ -29,7 +29,7 @@ export default function Footer() {
             <h2 id="footer-explore" className="font-display text-lg font-semibold text-white">Explore</h2>
             <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
               {site.nav.map(({ href, label }) => (
-                <li key={href}><a href={href} className={`inline-flex min-h-8 items-center ${linkStyle}`}>{label}</a></li>
+                <li key={href}><a href={`/${href}`} className={`inline-flex min-h-8 items-center ${linkStyle}`}>{label}</a></li>
               ))}
             </ul>
           </nav>

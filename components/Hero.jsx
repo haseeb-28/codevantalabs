@@ -88,13 +88,13 @@ export default function Hero({ metrics }) {
             <Icon name="arrowRight" className="h-4 w-4 text-cyan-200" />
           </a>
           <p className="section-label mt-7">{hero.label}</p>
-          <h1 id="hero-title" className="mx-auto mt-5 max-w-[52rem] font-display text-[clamp(2.25rem,4.4vw,4.35rem)] font-semibold leading-[1.04] tracking-tight">
+          <h1 id="hero-title" className="feature-title mx-auto mt-5 max-w-[52rem]">
             {hero.title}
           </h1>
           <p className="mx-auto mt-6 max-w-xl leading-relaxed text-slate-200 md:text-lg">{hero.description}</p>
           <div className="hero-actions mx-auto mt-8 flex max-w-xs flex-wrap justify-center gap-3 sm:max-w-none max-sm:[&>a]:w-full">
-            <a href={hero.primary.href} className="btn hero-button-bright">{hero.primary.label}<Icon name="arrowRight" /></a>
-            <a href={site.quote.href} className="btn btn-ghost">{site.quote.label}</a>
+            <a href={hero.primary.href} className="btn btn-feature btn-bright">{hero.primary.label}<Icon name="arrowRight" /></a>
+            <a href={site.quote.href} className="btn btn-feature btn-ghost">{site.quote.label}</a>
           </div>
         </div>
       </div>

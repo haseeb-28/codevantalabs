@@ -9,7 +9,7 @@ const ORDER = ['name', 'email', 'service', 'details'];
 
 function FieldError({ k, errors }) {
   return errors[k] ? (
-    <p id={`f-${k}-error`} className="mt-2 text-sm text-red-600">
+    <p id={`f-${k}-error`} className="mt-2 text-sm text-rose-200">
       {errors[k]}
     </p>
   ) : null;
@@ -85,13 +85,13 @@ export default function ContactForm() {
 
   if (status === 'sent') {
     return (
-      <div role="status" className="glass-light flex h-full flex-col items-start justify-center rounded-[28px] p-8 sm:p-10">
-        <span className="grid h-12 w-12 place-items-center rounded-full bg-electric/10 text-accent">
+      <div role="status" className="glass-dark flex h-full flex-col items-start justify-center rounded-[28px] p-8 sm:p-10">
+        <span className="grid h-12 w-12 place-items-center rounded-full bg-electric/10 text-cyan-200">
           <Icon name="check" className="h-6 w-6" />
         </span>
-        <h3 className="mt-6 font-display text-3xl font-semibold text-ink">Inquiry sent</h3>
-        <p className="mt-3 max-w-md leading-relaxed text-steel">
-          Your inquiry was submitted. The email address you provided is <span className="wrap-anywhere font-medium text-accent">{sentTo}</span>.
+        <h3 className="mt-6 font-display text-3xl font-semibold text-slate-100">Inquiry sent</h3>
+        <p className="mt-3 max-w-md leading-relaxed text-slate-300">
+          Your inquiry was submitted. The email address you provided is <span className="wrap-anywhere font-medium text-cyan-200">{sentTo}</span>.
         </p>
         <button type="button" className="btn btn-ghost mt-8" onClick={() => setStatus('idle')}>
           Send another inquiry
@@ -111,17 +111,17 @@ export default function ContactForm() {
   });
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="glass-light glass-hover relative rounded-[28px] p-6 sm:p-9" aria-describedby="form-note">
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="glass-dark glass-hover relative rounded-[28px] p-6 sm:p-9" aria-describedby="form-note">
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
-          <label htmlFor="f-name" className="mb-2 block text-sm font-medium text-ink">
+          <label htmlFor="f-name" className="mb-2 block text-sm font-medium text-slate-100">
             Full name
           </label>
           <input {...fieldProps('name')} type="text" autoComplete="name" />
           <FieldError k="name" errors={errors} />
         </div>
         <div>
-          <label htmlFor="f-email" className="mb-2 block text-sm font-medium text-ink">
+          <label htmlFor="f-email" className="mb-2 block text-sm font-medium text-slate-100">
             Email
           </label>
           <input {...fieldProps('email')} type="email" autoComplete="email" inputMode="email" placeholder="you@company.com" />
@@ -129,7 +129,7 @@ export default function ContactForm() {
         </div>
 
         <div className="sm:col-span-2">
-          <label htmlFor="f-service" className="mb-2 block text-sm font-medium text-ink">
+          <label htmlFor="f-service" className="mb-2 block text-sm font-medium text-slate-100">
             Service needed
           </label>
           <select {...fieldProps('service')}>
@@ -146,7 +146,7 @@ export default function ContactForm() {
         </div>
 
         <div className="sm:col-span-2">
-          <label htmlFor="f-details" className="mb-2 block text-sm font-medium text-ink">
+          <label htmlFor="f-details" className="mb-2 block text-sm font-medium text-slate-100">
             Project details
           </label>
           <textarea
@@ -169,13 +169,13 @@ export default function ContactForm() {
         <button type="submit" className="btn btn-primary" disabled={status === 'sending'}>
           {status === 'sending' ? 'Sending inquiry…' : 'Send inquiry'}
         </button>
-        <p id="form-note" className="text-sm text-steel">
-          You can also <a href={`mailto:${site.email}`} className="font-medium text-accent underline underline-offset-2">email us directly</a>.
+        <p id="form-note" className="text-sm text-slate-300">
+          You can also <a href={`mailto:${site.email}`} className="font-medium text-cyan-200 underline underline-offset-2">email us directly</a>.
         </p>
       </div>
 
       {status === 'error' && (
-        <p role="alert" className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm leading-relaxed text-red-700">
+        <p role="alert" className="mt-6 rounded-2xl border border-rose-400/35 bg-rose-950/60 p-4 text-sm leading-relaxed text-rose-100">
           {errorMessage}
         </p>
       )}

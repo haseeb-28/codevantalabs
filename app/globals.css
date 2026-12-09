@@ -39,6 +39,9 @@
     --liquid-sheen: linear-gradient(158deg, rgb(255 255 255 / 0.58), transparent 37% 72%, rgb(103 232 249 / 0.19));
     --liquid-rim: inset 0 1px 0 rgb(255 255 255 / 0.93), inset 1px 0 0 rgb(255 255 255 / 0.54), inset 0 -1px 0 rgb(37 99 235 / 0.12);
     --liquid-tint: linear-gradient(135deg, #15546d, #183a9b);
+    --glass-control-fill: linear-gradient(160deg, rgb(151 199 247 / 0.12), transparent 68%), #101c34;
+    --glass-control-border: rgb(173 216 255 / 0.28);
+    --glass-control-edge: inset 0 1px 0 rgb(220 242 255 / 0.18);
   }
 
   @media (min-width: 40rem) {
@@ -46,7 +49,7 @@
   }
 
   html {
-    background: var(--color-canvas);
+    background: var(--color-navy);
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
@@ -59,8 +62,8 @@
   body {
     position: relative;
     min-height: 100svh;
-    background: var(--color-canvas);
-    color: var(--color-ink);
+    background: var(--color-navy);
+    color: #f8fafc;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -114,19 +117,20 @@
     letter-spacing: -0.025em;
   }
 
+  .feature-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 4.4vw, 4.35rem);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+  }
+
   .tech-section {
     color: #fff;
     background:
       radial-gradient(ellipse 44rem 26rem at 86% 24%, rgb(37 99 235 / 0.26), transparent 76%),
       radial-gradient(ellipse 34rem 21rem at 14% 90%, rgb(6 182 212 / 0.16), transparent 78%),
       var(--color-navy);
-  }
-
-  .ambient-light {
-    background-image:
-      radial-gradient(ellipse 42rem 28rem at 90% 20%, rgb(37 99 235 / 0.15), transparent 78%),
-      radial-gradient(ellipse 40rem 30rem at 6% 70%, rgb(6 182 212 / 0.17), transparent 78%),
-      linear-gradient(140deg, transparent 30%, rgb(191 219 254 / 0.2) 62%, transparent 85%);
   }
 
   .metric-band {
@@ -189,20 +193,20 @@
     box-shadow: inset 0 1px 0 rgb(213 246 255 / 0.45);
   }
 
-  .hero-actions .btn {
+  .btn-feature {
     min-width: min(100%, 13rem);
     min-height: 3.5rem;
     text-shadow: none;
   }
 
-  .hero-button-bright {
+  .btn-bright {
     color: #0f172a;
     background: var(--liquid-sheen), #effbff;
     border: 1px solid rgb(231 249 255 / 0.95);
     box-shadow: var(--liquid-rim), 0 10px 30px -14px rgb(103 232 249 / 0.8);
   }
 
-  .hero-button-bright:hover {
+  .btn-bright:hover {
     background-color: #d6f4fa;
   }
 
@@ -342,9 +346,9 @@
   }
 
   .glass-lens {
-    background: var(--liquid-sheen), #f4faff;
-    border: 1px solid rgb(140 166 200 / 0.44);
-    box-shadow: var(--liquid-rim), 0 10px 25px -13px rgb(2 32 70 / 0.55);
+    background: var(--glass-control-fill);
+    border: 1px solid var(--glass-control-border);
+    box-shadow: var(--glass-control-edge), 0 10px 25px -13px rgb(0 0 0 / 0.72);
   }
 
   .glass-hover:focus-within {
@@ -361,9 +365,9 @@
 
   /* Recessed surfaces ----------------------------------------------- */
   .well {
-    background: var(--liquid-sheen), var(--color-well);
-    border: 1px solid rgb(15 23 42 / 0.04);
-    box-shadow: var(--press);
+    background: var(--glass-control-fill);
+    border: 1px solid var(--glass-control-border);
+    box-shadow: var(--glass-control-edge);
   }
 
   /* Technology tags. As buttons they filter the project list. */
@@ -375,10 +379,10 @@
     font-size: 0.78rem;
     font-weight: 500;
     line-height: 1.2;
-    color: var(--color-steel);
-    background: var(--liquid-sheen), var(--color-well);
-    border: 1px solid rgb(140 166 200 / 0.35);
-    box-shadow: var(--liquid-rim);
+    color: #dbeafe;
+    background: var(--glass-control-fill);
+    border: 1px solid var(--glass-control-border);
+    box-shadow: var(--glass-control-edge);
     transition:
       color 0.2s ease,
       border-color 0.2s ease,
@@ -391,15 +395,15 @@
 
   @media (hover: hover) {
     button.tag:hover {
-      color: var(--color-ink);
-      border-color: var(--glow-edge);
+      color: #fff;
+      border-color: rgb(103 232 249 / 0.54);
     }
   }
 
   .tag[aria-pressed="true"] {
-    color: #115e75;
-    background: var(--liquid-sheen), #dcf5fb;
-    border-color: rgb(8 145 178 / 0.45);
+    color: #cffafe;
+    background: #153c50;
+    border-color: #67e8f9;
   }
 
   /* Category, concept and flagship badges */
@@ -412,9 +416,9 @@
     font-size: 0.76rem;
     font-weight: 500;
     line-height: 1.2;
-    color: var(--color-accent);
-    background: var(--liquid-sheen), #e9f6fb;
-    border: 1px solid rgb(8 145 178 / 0.2);
+    color: #a5f3fc;
+    background: var(--glass-control-fill);
+    border: 1px solid var(--glass-control-border);
   }
 
   .badge-flagship {
@@ -425,9 +429,7 @@
   }
 
   .badge-concept {
-    color: var(--color-steel);
-    background: var(--color-well);
-    border-color: var(--color-line);
+    color: #dbeafe;
   }
 
   /* Filter chips (project categories) ------------------------------- */
@@ -440,10 +442,10 @@
     padding: 0.55rem 1rem;
     font-size: 0.875rem;
     font-weight: 500;
-    color: var(--color-steel);
-    background: var(--liquid-sheen), rgb(255 255 255 / 0.78);
-    border: 1px solid var(--color-line);
-    box-shadow: var(--liquid-rim);
+    color: #dbeafe;
+    background: var(--glass-control-fill);
+    border: 1px solid var(--glass-control-border);
+    box-shadow: var(--glass-control-edge);
     transition:
       color 0.2s ease,
       border-color 0.2s ease,
@@ -452,16 +454,16 @@
   }
 
   .chip:hover {
-    color: var(--color-ink);
-    border-color: rgb(15 23 42 / 0.2);
+    color: #fff;
+    border-color: rgb(103 232 249 / 0.54);
   }
 
   .chip[aria-pressed="true"],
   .chip:has(input:checked) {
     color: #fff;
-    background: linear-gradient(165deg, rgb(148 209 255 / 0.19), transparent 58%), var(--color-ink);
-    border-color: var(--color-ink);
-    box-shadow: 0 6px 16px -8px rgb(15 23 42 / 0.6);
+    background: var(--liquid-tint);
+    border-color: #67e8f9;
+    box-shadow: var(--glass-control-edge), 0 6px 16px -8px rgb(6 182 212 / 0.7);
   }
 
   .chip:has(input:focus-visible) {
@@ -556,7 +558,7 @@
     gap: 0.5rem;
     font-weight: 600;
     font-size: 0.95rem;
-    color: var(--color-accent);
+    color: #a5f3fc;
     border-radius: 6px;
     transition: color 0.2s ease;
   }
@@ -566,7 +568,7 @@
   }
 
   .link-arrow:hover {
-    color: var(--color-royal);
+    color: #fff;
   }
 
   .link-arrow:hover svg {
@@ -577,11 +579,12 @@
   .field {
     width: 100%;
     border-radius: 14px;
-    background: var(--liquid-sheen), #e9f0fa;
-    border: 1px solid rgb(140 166 200 / 0.42);
-    box-shadow: var(--press);
+    color-scheme: dark;
+    background: var(--glass-control-fill);
+    border: 1px solid rgb(173 216 255 / 0.48);
+    box-shadow: var(--glass-control-edge);
     padding: 0.85rem 1rem;
-    color: var(--color-ink);
+    color: #f8fafc;
     font-size: 1rem;
     transition:
       border-color 0.2s ease,
@@ -590,29 +593,29 @@
   }
 
   .field::placeholder {
-    color: var(--color-steel);
+    color: #cbd5e1;
     opacity: 1;
   }
 
   .field:hover {
-    border-color: rgb(15 23 42 / 0.12);
+    border-color: rgb(103 232 249 / 0.48);
   }
 
   .field:focus {
-    outline: 2px solid var(--color-royal);
+    outline: 2px solid #67e8f9;
     outline-offset: 2px;
-    background: var(--color-surface);
+    background-color: #15253f;
     border-color: var(--color-electric);
     box-shadow: 0 0 0 4px rgb(8 145 178 / 0.14);
   }
 
   .field[aria-invalid="true"] {
-    border-color: #dc2626;
+    border-color: #fda4af;
   }
 
   select.field {
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235A6475' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23CBD5E1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.9rem center;
     background-size: 1.1rem;
@@ -627,8 +630,8 @@
     border-radius: 18px;
     background:
       radial-gradient(120% 90% at 0% 0%, rgb(6 182 212 / 0.16), transparent 55%),
-      radial-gradient(110% 90% at 100% 100%, rgb(124 58 237 / 0.16), transparent 55%),
-      linear-gradient(180deg, #f8fafd, #eef2f8);
+      radial-gradient(110% 90% at 100% 100%, rgb(37 99 235 / 0.24), transparent 55%),
+      linear-gradient(180deg, #13223b, #081026);
     perspective: 1400px;
   }
 
@@ -663,11 +666,12 @@
     padding: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    color: var(--color-ink);
-    background: var(--liquid-sheen), rgb(247 251 255 / 0.97);
-    border: 1px solid rgb(213 229 248 / 0.9);
+    color-scheme: dark;
+    color: #f8fafc;
+    background: linear-gradient(150deg, rgb(93 145 206 / 0.19), transparent 64%), rgb(8 16 38 / 0.97);
+    border: 1px solid var(--glass-control-border);
     border-radius: 24px;
-    box-shadow: var(--liquid-rim), 0 40px 90px -30px rgb(15 23 42 / 0.55);
+    box-shadow: var(--glass-control-edge), 0 40px 90px -30px rgb(0 0 0 / 0.7);
     backdrop-filter: blur(24px) saturate(1.3);
   }
 

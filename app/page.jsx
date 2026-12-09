@@ -1,4 +1,3 @@
-import Navbar, { TopContactBar } from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import AboutSection from '@/components/AboutSection';
 import Services from '@/components/Services';
@@ -7,7 +6,6 @@ import AiHighlight from '@/components/AiHighlight';
 import Projects from '@/components/Projects';
 import TechStack from '@/components/TechStack';
 import Contact from '@/components/Contact';
-import Footer from '@/components/Footer';
 import { projects, services, stack, steps } from '@/lib/content';
 
 const metrics = [
@@ -19,25 +17,17 @@ const metrics = [
 
 export default function Home() {
   return (
-    <>
-      <a href="#main" className="skip-link">
-        Skip to content
-      </a>
-      <TopContactBar />
-      <Navbar />
-      <main id="main" tabIndex={-1} className="home-main relative">
-        <Hero metrics={metrics} />
-        <ClientTrust />
-        <AboutSection />
-        <Services />
-        <WhyChooseUs />
-        <AiHighlight />
-        <Projects />
-        <Testimonials />
-        <TechStack />
-        <Contact />
-      </main>
-      <Footer />
-    </>
+    <main id="main" tabIndex={-1} className="home-main relative grow">
+      <Hero metrics={metrics} />
+      <ClientTrust />
+      <AboutSection />
+      <Services />
+      <WhyChooseUs />
+      <AiHighlight />
+      <Projects />
+      <Testimonials />
+      <TechStack />
+      <Contact />
+    </main>
   );
 }

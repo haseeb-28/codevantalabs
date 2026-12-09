@@ -3,6 +3,8 @@ import '@fontsource/chakra-petch/600.css';
 import '@fontsource/chakra-petch/700.css';
 import '@fontsource-variable/sora';
 import './globals.css';
+import Navbar, { TopContactBar } from '@/components/Navbar';
+import Footer from '@/components/Footer';
 import { site } from '@/lib/site';
 
 export const metadata = {
@@ -23,7 +25,13 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body>{children}</body>
+      <body className="flex min-h-svh flex-col">
+        <a href="#main" className="skip-link">Skip to content</a>
+        <TopContactBar />
+        <Navbar />
+        {children}
+        <Footer />
+      </body>
     </html>
   );
 }

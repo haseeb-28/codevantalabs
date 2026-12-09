@@ -19,8 +19,8 @@ function Badge({ item, index, rotation, radius }) {
       style={{ transform, opacity, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
       className="absolute left-1/2 top-1/2 -ml-[70px] -mt-[52px] flex h-[104px] w-[140px] flex-col justify-center glass-lens rounded-[20px] px-4 md:-ml-[95px] md:-mt-[64px] md:h-[128px] md:w-[190px] md:px-5"
     >
-      <span className="font-display text-xl font-semibold text-ink md:text-[1.8rem]">{item.name}</span>
-      <span className="mt-1 text-xs leading-snug text-steel md:text-[0.8rem]">{item.use}</span>
+      <span className="font-display text-xl font-semibold text-white md:text-[1.8rem]">{item.name}</span>
+      <span className="mt-1 text-xs leading-snug text-slate-200 md:text-[0.8rem]">{item.use}</span>
     </motion.li>
   );
 }

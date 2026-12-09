@@ -6,12 +6,12 @@ import { homepage, projectGroups } from '@/lib/content';
 export function ClientTrust() {
   const { partners } = homepage.trust;
   return (
-    <section aria-labelledby="client-trust-title" className="ambient-light border-b border-line bg-canvas py-8">
+    <section aria-labelledby="client-trust-title" className="tech-section border-y border-white/10 py-8">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <h2 id="client-trust-title" className="section-label text-center">
           {partners.length ? 'Companies That Trust Us' : 'Selected project disciplines'}
         </h2>
-        <ul className="glass-light mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 rounded-2xl px-5 py-4 text-center text-sm font-semibold text-steel">
+        <ul className="glass-dark mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 rounded-2xl px-5 py-4 text-center text-sm font-semibold text-slate-300">
           {partners.length ? partners.map(({ name, logo }) => (
             <li key={name}>
               {logo ? <Image src={logo} alt={name} width={144} height={48} className="h-12 w-36 object-contain" /> : name}
@@ -26,15 +26,15 @@ export function ClientTrust() {
 export function WhyChooseUs() {
   const { pillars, reviews } = homepage.trust;
   return (
-    <section aria-labelledby="value-title" className="ambient-light bg-white py-20 lg:py-28">
+    <section aria-labelledby="value-title" className="tech-section border-t border-white/10 py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading id="value-title" title="Why Choose Us" />
         <ul className="grid gap-4 md:grid-cols-3">
           {pillars.map(({ icon, title, detail }) => (
-            <li key={title} className="glass-light glass-hover rounded-2xl p-6 sm:p-8">
-              <Icon name={icon} className="h-7 w-7 text-accent" />
+            <li key={title} className="glass-dark glass-hover rounded-2xl p-6 sm:p-8">
+              <Icon name={icon} className="h-7 w-7 text-cyan-200" />
               <h3 className="mt-5 font-display text-2xl font-semibold">{title}</h3>
-              <p className="mt-3 leading-relaxed text-steel">{detail}</p>
+              <p className="mt-3 leading-relaxed text-slate-300">{detail}</p>
             </li>
           ))}
         </ul>
@@ -51,16 +51,16 @@ export function WhyChooseUs() {
 export function Testimonials() {
   const { testimonials } = homepage.trust;
   return (
-    <section aria-labelledby="feedback-title" className="ambient-light bg-white py-20 lg:py-24">
+    <section aria-labelledby="feedback-title" className="tech-section border-t border-white/10 py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading id="feedback-title" title={testimonials.length ? 'Client feedback' : 'Explore the work'} />
         {testimonials.length ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {testimonials.map(({ quote, name, role, company }) => (
-              <figure key={quote} className="glass-light rounded-2xl p-6 sm:p-8">
+              <figure key={quote} className="glass-dark rounded-2xl p-6 sm:p-8">
                 <blockquote className="leading-relaxed">{quote}</blockquote>
-                <figcaption className="mt-5 text-sm text-steel">
-                  <span className="font-semibold text-ink">{name}</span>
+                <figcaption className="mt-5 text-sm text-slate-300">
+                  <span className="font-semibold text-white">{name}</span>
                   {(role || company) && <span className="block">{[role, company].filter(Boolean).join(', ')}</span>}
                 </figcaption>
               </figure>

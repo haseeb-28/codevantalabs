@@ -108,7 +108,7 @@ Run `npm run lint` to check the application source with ESLint and Next.js Core 
 | `components/Hero.jsx` | Renders the headline and calls to action and switches between the 3D scene and 2D fallback. |
 | `components/Canvas3D.jsx` | Renders the faceted emblem, particle floor, dust, and camera parallax. |
 | `components/FallbackBackground.jsx` | Draws the 2D particle grid and floating logo. |
-| `components/Services.jsx` | Displays five service cards in a bento grid. |
+| `components/Services.jsx` | Displays service cards in a responsive grid. |
 | `components/Projects.jsx` | Renders category and technology filters, the “Show all” control, and case-study dialogs. |
 | `components/ProjectPreview.jsx` | Draws illustrated browser, phone, and desktop mockups. |
 | `components/TiltCard.jsx` | Adds cursor-following 3D tilt and a soft lighting effect. |

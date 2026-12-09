@@ -41,7 +41,7 @@ export default function TiltCard({ children, className = '', as = 'article', ...
   if (!mounted) {
     const FallbackTag = as;
     return (
-      <FallbackTag className={`group glass-light glass-hover relative h-full rounded-[26px] ${className}`} {...rest}>
+      <FallbackTag className={`group glass-dark glass-hover relative h-full rounded-[26px] ${className}`} {...rest}>
         <div className="relative h-full">{children}</div>
       </FallbackTag>
     );
@@ -52,7 +52,7 @@ export default function TiltCard({ children, className = '', as = 'article', ...
       ref={ref}
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
-      className={`group glass-light glass-hover relative h-full rounded-[26px] ${className}`}
+      className={`group glass-dark glass-hover relative h-full rounded-[26px] ${className}`}
       style={{
         transformStyle: 'preserve-3d',
         rotateX: reduce ? 0 : rotateX,

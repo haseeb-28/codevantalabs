@@ -15,7 +15,7 @@ const INITIAL_COUNT = 3;
 function LiveLink({ href, title }) {
   if (!href) return null;
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-steel transition-colors hover:text-ink">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 transition-colors hover:text-white">
       Live site
       <Icon name="external" className="h-4 w-4" />
       <span className="sr-only"> for {title} (opens in a new tab)</span>
@@ -55,8 +55,8 @@ function Facts({ facts, className = '' }) {
     <dl className={`grid grid-cols-2 gap-3 ${className}`}>
       {facts.map((f) => (
         <div key={f.label} className="well rounded-2xl px-4 py-3">
-          <dt className="text-xs text-steel">{f.label}</dt>
-          <dd className="mt-0.5 font-display text-xl font-semibold text-accent">{f.value}</dd>
+          <dt className="text-xs text-slate-300">{f.label}</dt>
+          <dd className="mt-0.5 font-display text-xl font-semibold text-cyan-200">{f.value}</dd>
         </div>
       ))}
     </dl>
@@ -66,7 +66,7 @@ function Facts({ facts, className = '' }) {
 function BuiltList({ items, className = '' }) {
   if (!items?.length) return null;
   return (
-    <ul className={`space-y-3 text-[0.95rem] leading-relaxed text-ink/85 ${className}`}>
+    <ul className={`space-y-3 text-[0.95rem] leading-relaxed text-slate-200 ${className}`}>
       {items.map((b) => (
         <li key={b} className="flex gap-3">
           <span aria-hidden="true" className="mt-[0.6em] h-1.5 w-1.5 flex-none rotate-45 bg-linear-to-br from-electric to-royal" />
@@ -93,7 +93,7 @@ function CaseStudyButton({ project, onOpen }) {
 
 function ProjectCard({ project: p, tech, onTech, onOpen }) {
   return (
-    <article aria-labelledby={`project-${p.id}`} className="glass-light glass-hover group relative overflow-clip rounded-[28px]">
+    <article aria-labelledby={`project-${p.id}`} className="glass-dark glass-hover group relative overflow-clip rounded-[28px]">
       {p.flagship && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-linear-to-r from-electric to-royal" />}
       <div className="grid items-center gap-8 p-5 sm:p-8 lg:grid-cols-12 lg:gap-12 lg:p-10">
         <div className="order-2 min-w-0 lg:col-span-5 lg:group-odd:order-1">
@@ -101,7 +101,7 @@ function ProjectCard({ project: p, tech, onTech, onOpen }) {
           <h3 id={`project-${p.id}`} className="mt-5 font-display text-[clamp(2.2rem,4vw,3.2rem)] font-semibold leading-[1] tracking-[-0.01em]">
             {p.title}
           </h3>
-          <p className="mt-4 max-w-[52ch] text-[1.05rem] leading-relaxed text-steel">{p.summary}</p>
+          <p className="mt-4 max-w-[52ch] text-[1.05rem] leading-relaxed text-slate-300">{p.summary}</p>
           <BuiltList items={p.built?.slice(0, 2)} className="mt-5" />
           <div className="mt-7">
             <StackPills project={p} tech={tech} onTech={onTech} />
@@ -138,7 +138,7 @@ function CaseStudyDialog({ project, onClose }) {
   return (
     <dialog
       ref={ref}
-      className="case-dialog"
+      className="tech-section case-dialog"
       aria-labelledby="case-title"
       onClose={onClose}
       onClick={(e) => {
@@ -154,7 +154,7 @@ function CaseStudyDialog({ project, onClose }) {
               <h3 id="case-title" className="mt-4 wrap-anywhere font-display text-[clamp(2rem,5vw,2.8rem)] font-semibold leading-[1]">
                 {project.title}
               </h3>
-              {project.client ? <p className="mt-2 text-sm text-steel">Built for {project.client}</p> : null}
+              {project.client ? <p className="mt-2 text-sm text-slate-300">Built for {project.client}</p> : null}
             </div>
             <button type="button" onClick={close} className="btn btn-ghost btn-icon flex-none" aria-label="Close case study">
               <Icon name="close" />
@@ -163,7 +163,7 @@ function CaseStudyDialog({ project, onClose }) {
 
           <div className="mt-6">
             {project.video ? (
-              <video src={project.video} poster={project.image || undefined} controls playsInline preload="metadata" className="aspect-video w-full rounded-[18px] bg-ink" />
+              <video src={project.video} poster={project.image || undefined} controls playsInline preload="metadata" className="aspect-video w-full rounded-[18px] bg-navy" />
             ) : (
               <ProjectPreview project={project} flat />
             )}
@@ -171,7 +171,7 @@ function CaseStudyDialog({ project, onClose }) {
 
           <div className="mt-8 grid gap-10 md:grid-cols-[1.25fr_1fr]">
             <div>
-              <p className="text-[1.05rem] leading-relaxed text-steel">{project.summary}</p>
+              <p className="text-[1.05rem] leading-relaxed text-slate-300">{project.summary}</p>
               <h4 className="mt-8 font-display text-lg font-semibold">{project.kind === 'concept' ? 'What it includes' : 'What we built'}</h4>
               <BuiltList items={project.built} className="mt-4" />
             </div>
@@ -186,14 +186,14 @@ function CaseStudyDialog({ project, onClose }) {
                 ))}
               </ul>
               {project.kind === 'concept' ? (
-                <p className="well mt-8 rounded-2xl p-4 text-sm leading-relaxed text-steel">
+                <p className="well mt-8 rounded-2xl p-4 text-sm leading-relaxed text-slate-300">
                   This is a concept build: a sample of the kind of system we design in this area, not a delivered client project.
                 </p>
               ) : null}
             </div>
           </div>
 
-          <div className="mt-10 flex flex-wrap gap-3 border-t border-line pt-7">
+          <div className="mt-10 flex flex-wrap gap-3 border-t border-white/12 pt-7">
             {project.liveUrl ? (
               <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
                 Open live site
@@ -243,7 +243,7 @@ export default function Projects() {
   const openProject = projects.find((p) => p.id === openId) || null;
 
   return (
-    <section id="projects" aria-labelledby="projects-title" className="ambient-light bg-canvas py-20 lg:py-28">
+    <section id="projects" aria-labelledby="projects-title" className="tech-section border-t border-white/10 py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading id="projects-title" title="Projects">
           Products we have shipped, work for clients, and concept builds that show what each of our practices can deliver.
@@ -258,11 +258,11 @@ export default function Projects() {
               </button>
             ))}
           </div>
-          <p aria-live="polite" className="flex min-h-9 items-center gap-3 text-sm text-steel">
+          <p aria-live="polite" className="flex min-h-9 items-center gap-3 text-sm text-slate-300">
             {tech ? (
               <>
                 <span>
-                  {filtered.length} {filtered.length === 1 ? 'project uses' : 'projects use'} <span className="font-semibold text-accent">{tech}</span>
+                  {filtered.length} {filtered.length === 1 ? 'project uses' : 'projects use'} <span className="font-semibold text-cyan-200">{tech}</span>
                 </span>
                 <button type="button" onClick={() => setTech(null)} className="btn btn-ghost btn-sm">
                   Clear
@@ -284,7 +284,7 @@ export default function Projects() {
           <div className="mt-10 flex justify-center">
             <button type="button" onClick={() => setShowAll(true)} className="btn btn-ghost">
               Show all {filtered.length} projects
-              <span className="text-steel">({hiddenCount} more)</span>
+              <span className="text-slate-300">({hiddenCount} more)</span>
             </button>
           </div>
         ) : null}
