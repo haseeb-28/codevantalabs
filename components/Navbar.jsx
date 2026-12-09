@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { LayoutGroup, motion, useReducedMotion, useScroll } from 'framer-motion';
+import { LayoutGroup, motion, useReducedMotion } from 'framer-motion';
+import { useScrollProgress } from '@/lib/scroll';
 import Logo from './Logo';
 import Icon from './Icon';
 import { site } from '@/lib/site';
-import { entrance, revealVariants, staggerVariants } from '@/lib/motion';
+import { revealVariants, staggerVariants, settle, tapScale } from '@/lib/motion';
 
 const SECTION_IDS = site.nav.map((item) => item.href.slice(1));
 
@@ -54,7 +55,7 @@ export default function Navbar() {
   const toggleRef = useRef(null);
   const headerRef = useRef(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll();
+  const scrollYProgress = useScrollProgress(null, 0, 'max');
 
   // Keep the active-section highlight in sync with scrolling.
   useEffect(() => {
@@ -132,7 +133,7 @@ export default function Navbar() {
                       {isActive && (reduce ? (
                         <span aria-hidden="true" className="nav-underline" />
                       ) : (
-                        <motion.span aria-hidden="true" className="nav-underline" layoutId="active-underline" transition={{ layout: entrance }} />
+                        <motion.span aria-hidden="true" className="nav-underline" layoutId="active-underline" transition={{ layout: settle }} />
                       ))}
                     </a>
                   </li>
@@ -142,9 +143,9 @@ export default function Navbar() {
           </LayoutGroup>
   
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            <a href={homePrefix + site.quote.href} onClick={closeMenu} className="btn btn-primary btn-sm whitespace-nowrap max-sm:px-3 max-sm:text-xs">
+            <motion.a data-motion-tap whileTap={reduce ? undefined : tapScale} href={homePrefix + site.quote.href} onClick={closeMenu} className="btn btn-primary btn-sm whitespace-nowrap max-sm:px-3 max-sm:text-xs">
               {site.quote.label}
-            </a>
+            </motion.a>
             <button
               ref={toggleRef}
               type="button"

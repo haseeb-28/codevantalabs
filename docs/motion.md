@@ -4,6 +4,10 @@ Shared timing lives in `lib/motion.js`. The default entrance lasts 0.6 seconds, 
 
 Costs are estimates. Cheap effects use a few transforms or opacity changes. Medium effects track scroll, measure layout, redraw SVG strokes, or composite a larger area. Heavy work renders WebGL or blurs a large backdrop.
 
+GSAP ScrollTrigger tracks the page progress bar, hero scrub, process timeline, and project parallax through `lib/scroll.js`. `components/SmoothScroll.jsx` connects Lenis to the same GSAP clock for desktop wheel scrolling and Back to Top. Narrow screens, touch devices, and reduced-motion users keep native scrolling. Fragment links use the existing CSS offset for the sticky header.
+
+Homepage headings and card entrances use a shared one-time 20% viewport threshold. Card delays are capped at 320 ms. The AI and contact orbs translate vertically inside clipped layers on desktop, and project preview tilt moves a fixed gradient layer with transforms. These pointer and parallax effects are disabled on touch, narrow viewports, and reduced motion.
+
 ## Header, navigation, and hero
 
 | Effect and location | Trigger | Cost | Mobile | Reduced motion |
@@ -44,7 +48,7 @@ Costs are estimates. Cheap effects use a few transforms or opacity changes. Medi
 | Technology tag lift and matching-card highlight, `Projects.jsx` and `globals.css` | Mouse hovers a project tag | Cheap | No hover motion | No hover motion |
 | Case-study dialog scale and fade, `Projects.jsx` and `globals.css` | Open or dismiss a dialog | Cheap animation, heavy backdrop blur | Same short animation and native modal behavior | Opens and closes immediately |
 | Tech ring entrance, `TechStack.jsx` | Ring enters the viewport | Cheap | One-time reveal | Final ring shown |
-| Tech ring rotation, `TechStack.jsx` | Drag or activate an arrow | Medium | Manual drag and arrow controls | Direct drag and instant arrow steps |
+| Tech ring rotation, `TechStack.jsx` | Ring in view, drag, or arrow activation | Medium | Continuous in view, with manual controls taking priority | Direct drag and instant arrow steps |
 | Contact field underline and label lift, `globals.css` | Focus a form control | Cheap | Works with touch and keyboard | Underline appears immediately and label stays still |
 | Sending spinner, `ContactForm.jsx` and `globals.css` | Submit valid inquiry | Cheap | Up to three turns per request | Static sending indicator |
 | Success check stroke draw, `ContactForm.jsx` | Formspree reports success | Cheap | Runs once | Completed checkmark shown |
@@ -58,6 +62,17 @@ Costs are estimates. Cheap effects use a few transforms or opacity changes. Medi
 
 ## Inner pages and audit changes
 
+### Interaction principles
+
+| Where | Principles applied |
+| --- | --- |
+| Primary actions and project filters | **Squash and stretch**, **snappy timing**. A pointer press compresses the surface vertically and widens it slightly. It recovers in 180 ms. The selected filter indicator settles in 240 ms and selection remains visible through `aria-pressed` and styling. |
+| Project dialog | **Pose to pose**, **staging the focus**, **slow in, slow out**. The backdrop dims the page while the dialog moves through entry, overshoot, and rest poses. Entry takes 240 ms and exit takes 180 ms. Escape and focus return use the existing dialog behavior. |
+| Direct contact icons and Back to Top arrow | **Anticipation**, **moving in arcs**, **secondary action**, **follow-through**. The contact icon winds back, follows a short arc and settles while the card lifts. The Back to Top arrow dips, rises, and settles as the button appears. |
+| Contact form | **Exaggerated feedback**. The success badge expands and settles in 240 ms as the check draws. Errors use a single 280 ms shake with diminishing travel. Success and error messages remain visible with motion reduced. |
+
+Micro-interaction durations and easing live in `lib/motion.js`. The contact icon arc runs only with a fine pointer and hover support at 768px or wider. Reduced motion removes these effects and preserves their final states.
+
 | Effect and location | Trigger | Cost | Mobile | Reduced motion |
 | --- | --- | --- | --- | --- |
 | Reusable heading and content Reveal, `app/privacy/page.jsx` and `app/not-found.jsx` | Content enters the viewport | Cheap | Same one-time reveal | Final content appears immediately |
@@ -65,7 +80,7 @@ Costs are estimates. Cheap effects use a few transforms or opacity changes. Medi
 - Removed the route-wide opacity fade. Inner page content now uses Reveal alone. The shared header and footer keep their existing behavior.
 - Replaced late Latin font swaps in headings and body copy with preloaded, optional copies of the same local fonts. This addresses the startup text shift previously observed in the header and hero.
 - Stopped project preview scroll tracking on touch devices, narrow viewports, and reduced motion. Desktop tracking now attaches only near the viewport.
-- The previous Services tilt, continuous tech-ring rotation, and continuous canvas motion remain retired. The image reel is the hero's continuous background effect.
+- The previous Services tilt and continuous canvas motion remain retired. The image reel is the hero's continuous background effect.
 - The privacy page has four sections and the 404 page has one content block. Neither crosses the more-than-four-section threshold for a sticky table of contents.
 
 ## Verification

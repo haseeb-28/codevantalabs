@@ -1,16 +1,19 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion';
+import { motion, useMotionValueEvent, useReducedMotion, useSpring } from 'framer-motion';
+import { useScrollProgress } from '@/lib/scroll';
 import SectionHeading from './SectionHeading';
 import { steps } from '@/lib/content';
+import { settle } from '@/lib/motion';
 
 export default function Process() {
   const listRef = useRef(null);
   const lastActive = useRef(-1);
   const [active, setActive] = useState(-1);
   const reduce = useReducedMotion();
-  const { scrollY, scrollYProgress } = useScroll({ target: listRef, offset: ['start center', 'end center'] });
+  const scrollYProgress = useScrollProgress(listRef, 'top center', 'bottom center');
+  const lineProgress = useSpring(scrollYProgress, { duration: settle.duration, bounce: 0 });
 
   const updateActive = () => {
     const list = listRef.current;
@@ -28,7 +31,7 @@ export default function Process() {
     }
   };
 
-  useMotionValueEvent(scrollY, 'change', updateActive);
+  useMotionValueEvent(scrollYProgress, 'change', updateActive);
 
   useEffect(() => {
     const frame = requestAnimationFrame(updateActive);
@@ -49,7 +52,7 @@ export default function Process() {
         </div>
         <div className="relative">
           <div aria-hidden="true" className="absolute bottom-5 left-[21px] top-5 w-px bg-white/15">
-            <motion.div className="process-progress h-full w-full origin-top bg-linear-to-b from-electric to-royal" style={{ scaleY: reduce ? 1 : scrollYProgress }} />
+            <motion.div className="process-progress h-full w-full origin-top bg-linear-to-b from-electric to-royal" style={{ scaleY: reduce ? 1 : lineProgress }} />
           </div>
 
           <ol ref={listRef} className="relative grid gap-6">

@@ -296,7 +296,7 @@
   }
 
   .process-dot, .process-card {
-    transition: transform var(--motion-duration) var(--motion-ease);
+    transition: transform var(--motion-settle-duration) var(--motion-feedback-ease);
   }
 
   .process-step[data-step-state="done"] .process-dot,
@@ -319,9 +319,13 @@
     .service-card::before {
       content: "";
       position: absolute;
-      inset: 0;
+      top: -50%;
+      left: -50%;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
-      background: radial-gradient(circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(34 211 238 / 0.14), transparent 65%);
+      background: radial-gradient(closest-side, rgb(34 211 238 / 0.14), transparent);
+      transform: translate(var(--spot-x, 50%), var(--spot-y, 50%));
       opacity: 0;
       transition: opacity var(--motion-duration) var(--motion-ease);
     }
@@ -400,7 +404,15 @@
       transform: translateX(105%);
     }
 
-    .motion-tilt:hover .motion-spotlight {
+    .tilt-stage .motion-tilt {
+      transition: translate var(--motion-settle-duration) var(--motion-feedback-ease);
+    }
+
+    .tilt-stage:hover .motion-tilt {
+      translate: 0 calc(var(--motion-lift) / -2);
+    }
+
+    .tilt-stage:hover .motion-spotlight {
       opacity: 1;
     }
   }
@@ -409,7 +421,7 @@
     .hero-pointer-glow, .motion-spotlight {
       display: none;
     }
-    .motion-tilt, .motion-tilt-content, .hero-magnet, .hero-copy {
+    .motion-tilt, .ambient-orb, .hero-copy {
       transform: none !important;
     }
     .hero-copy {
@@ -702,11 +714,22 @@
     font-weight: 600;
     line-height: 1;
     white-space: nowrap;
-    transition: transform var(--motion-duration) var(--motion-ease), filter var(--motion-duration) var(--motion-ease);
   }
 
-  .btn:active {
-    transform: translateY(1px);
+  @media (prefers-reduced-motion: no-preference) {
+    .btn {
+      transition: transform var(--motion-feedback-duration) var(--motion-feedback-ease),
+        scale var(--motion-feedback-duration) var(--motion-feedback-ease),
+        filter var(--motion-feedback-duration) var(--motion-feedback-ease);
+    }
+
+    .btn:active:not([data-motion-tap]):not(:disabled):not(:focus-visible), .project-chip:active:not(:focus-visible) {
+      scale: 1.025 0.955;
+    }
+
+    .project-chip {
+      transition: scale var(--motion-feedback-duration) var(--motion-feedback-ease);
+    }
   }
 
   .btn-primary {
@@ -887,24 +910,39 @@
     backdrop-filter: blur(8px);
   }
 
-  .case-dialog[open] {
-    animation: dialog-in var(--motion-duration) var(--motion-ease);
-  }
+  @media (prefers-reduced-motion: no-preference) {
+    .case-dialog[open] {
+      animation: dialog-in var(--motion-settle-duration) var(--motion-feedback-ease) both;
+    }
 
-  .case-dialog[open][data-closing="true"] {
-    animation: dialog-out var(--motion-duration) var(--motion-ease) both;
+    .case-dialog[open]::backdrop {
+      animation: dialog-shade-in var(--motion-feedback-duration) var(--motion-feedback-ease) both;
+    }
+
+    .case-dialog[open][data-closing="true"] {
+      animation: dialog-out var(--motion-feedback-duration) var(--motion-feedback-ease) both;
+    }
+
+    .case-dialog[open][data-closing="true"]::backdrop {
+      animation: dialog-shade-in var(--motion-feedback-duration) var(--motion-feedback-ease) reverse both;
+    }
   }
 
   @keyframes dialog-in {
-    from {
-      opacity: 0;
-      transform: translateY(var(--motion-distance)) scale(0.98);
-    }
+    from { opacity: 0.75; transform: translateY(var(--motion-lift)) scale(0.98); }
+    72% { opacity: 1; transform: scale(1.004); }
+    to { opacity: 1; transform: none; }
   }
 
   @keyframes dialog-out {
     from { opacity: 1; transform: none; }
-    to { opacity: 0; transform: translateY(var(--motion-distance)) scale(0.98); }
+    24% { opacity: 1; transform: scale(1.004); }
+    to { opacity: 0; transform: translateY(var(--motion-lift)) scale(0.98); }
+  }
+
+  @keyframes dialog-shade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 
   .ai-network {
@@ -1014,11 +1052,11 @@
     to { transform: rotate(1turn); }
   }
 
-  .footer-link {
+  .footer-link, .direct-contact a, a.direct-contact {
     position: relative;
   }
 
-  .footer-link::after {
+  .footer-link::after, .direct-contact a::after, a.direct-contact::after {
     content: "";
     position: absolute;
     bottom: 0;
@@ -1027,10 +1065,15 @@
     background: #67e8f9;
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform var(--motion-duration) var(--motion-ease);
+    transition: transform var(--motion-feedback-duration) var(--motion-feedback-ease);
   }
 
-  .footer-link:focus-visible::after {
+  a.direct-contact::after {
+    inset-inline: 1rem;
+    bottom: 0.5rem;
+  }
+
+  .footer-link:focus-visible::after, .direct-contact a:focus-visible::after, a.direct-contact:focus-visible::after {
     transform: scaleX(1);
     transition: none;
   }
@@ -1048,13 +1091,33 @@
     transform: none;
   }
 
-  .back-to-top[data-visible="true"] .back-to-top-arrow {
-    animation: arrow-in var(--motion-duration) var(--motion-ease);
+  @media (prefers-reduced-motion: no-preference) {
+    .back-to-top[data-visible="true"] .back-to-top-arrow {
+      animation: arrow-in var(--motion-settle-duration) var(--motion-feedback-ease);
+    }
+
+    .contact-success-icon {
+      animation: success-settle var(--motion-settle-duration) var(--motion-feedback-ease);
+    }
   }
 
   @keyframes arrow-in {
-    from { opacity: 0; transform: translateY(var(--motion-lift)); }
-    to { opacity: 1; transform: none; }
+    0%, 100% { transform: translateY(0); }
+    24% { transform: translateY(calc(var(--motion-lift) / 3)); }
+    72% { transform: translateY(calc(var(--motion-lift) / -2)); }
+  }
+
+  @keyframes success-settle {
+    from { transform: scale(0.94, 0.87); }
+    66% { transform: scale(0.98, 1.08); }
+    to { transform: none; }
+  }
+
+  @keyframes contact-icon-arc {
+    0%, 100% { transform: translate(0, 0); }
+    22% { transform: translateX(calc(var(--motion-lift) / -3)); }
+    62% { transform: translate(calc(var(--motion-lift) / 2), calc(var(--motion-lift) / -2)); }
+    80% { transform: translateX(calc(var(--motion-lift) / 2)); }
   }
 
   @media (min-width: 48rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -1072,10 +1135,10 @@
     }
 
     .direct-contact:hover:not(:focus-within) .direct-contact-icon {
-      transform: translateX(calc(var(--motion-lift) / 2));
+      animation: contact-icon-arc var(--motion-settle-duration) var(--motion-feedback-ease);
     }
 
-    .footer-link:hover::after {
+    .footer-link:hover::after, .direct-contact a:hover::after, a.direct-contact:hover::after {
       transform: scaleX(1);
     }
   }
@@ -1096,7 +1159,7 @@
       display: none;
     }
 
-    .contact-field label, .contact-field::after, .footer-link::after, .back-to-top {
+    .contact-field label, .contact-field::after, .footer-link::after, .direct-contact a::after, a.direct-contact::after, .back-to-top {
       transition: none;
     }
 

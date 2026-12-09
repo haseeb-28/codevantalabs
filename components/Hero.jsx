@@ -3,13 +3,14 @@
 import { Component, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
+import { useScrollProgress } from '@/lib/scroll';
 import FallbackBackground from './FallbackBackground';
 import Icon from './Icon';
 import { hasWebGL } from '@/lib/webgl';
 import { homepage } from '@/lib/content';
 import { site } from '@/lib/site';
-import { desktopMotionQuery, motionTokens } from '@/lib/motion';
+import { desktopMotionQuery, motionTokens, tapScale } from '@/lib/motion';
 
 const Canvas3D = dynamic(() => import('./Canvas3D'), { ssr: false, loading: () => null });
 const readDesktop = () => window.matchMedia(desktopMotionQuery).matches;
@@ -23,6 +24,7 @@ function subscribeDesktop(callback) {
 }
 
 function HeroButton({ children, enabled, href, className }) {
+  const reduce = useReducedMotion();
   const x = useSpring(0, followSpring);
   const y = useSpring(0, followSpring);
   const reset = () => {
@@ -33,6 +35,8 @@ function HeroButton({ children, enabled, href, className }) {
   return (
     <motion.a
       href={href}
+      data-motion-tap
+      whileTap={reduce ? undefined : tapScale}
       className={`hero-magnet max-sm:w-full ${className}`}
       style={enabled ? { x, y } : undefined}
       onPointerMove={(event) => {
@@ -77,7 +81,7 @@ export default function Hero() {
   const sceneRef = useRef(null);
   const [mode, setMode] = useState('fallback');
   const [inView, setInView] = useState(true);
-  const { scrollYProgress } = useScroll({ target: sceneRef, offset: ['start start', 'end start'] });
+  const scrollYProgress = useScrollProgress(sceneRef, 'top top', 'bottom top');
   const contentY = useTransform(scrollYProgress, [0, 1], [0, -motionTokens.heroScrollDistance]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
   const reelScale = useTransform(scrollYProgress, [0, 1], [1, motionTokens.heroScrollScale]);

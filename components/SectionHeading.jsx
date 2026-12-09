@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
-import { entrance, fadeVariants, motionTokens, revealVariants } from '@/lib/motion';
+import { entrance, fadeVariants, motionTokens, revealVariants, revealViewport } from '@/lib/motion';
 
 const lineVariants = {
   hidden: { scaleX: 0 },
@@ -16,7 +16,7 @@ export default function SectionHeading({ id, title, children, eyebrow, as: Headi
       className={stacked ? 'grid gap-5' : 'mb-9 grid gap-5 lg:mb-12 lg:grid-cols-12 lg:items-end'}
       initial={reduce ? false : 'hidden'}
       whileInView="visible"
-      viewport={{ once: true }}
+      viewport={revealViewport}
     >
       <div className={`min-w-0 ${stacked ? '' : 'lg:col-span-7'} ${compact ? 'text-center' : ''}`}>
         {eyebrow && <motion.p className="section-label mb-4" variants={fadeVariants} data-motion-reveal>{eyebrow}</motion.p>}
@@ -31,7 +31,7 @@ export default function SectionHeading({ id, title, children, eyebrow, as: Headi
           data-motion-reveal
         />
       </div>
-      {children ? <p className={`section-description max-w-xl text-[1.05rem] leading-relaxed ${stacked ? '' : 'lg:col-span-5 lg:justify-self-end'}`}>{children}</p> : null}
+      {children ? <motion.p variants={revealVariants} custom={{ delay: headingDelay }} data-motion-reveal className={`section-description max-w-xl text-[1.05rem] leading-relaxed ${stacked ? '' : 'lg:col-span-5 lg:justify-self-end'}`}>{children}</motion.p> : null}
     </motion.div>
   );
 }

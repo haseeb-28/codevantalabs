@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
-import { revealVariants } from '@/lib/motion';
+import { revealVariants, revealViewport } from '@/lib/motion';
 
 export default function Reveal({ children, delay = 0, direction = 'up', aboveFold = false, className }) {
   const reduce = useReducedMotion();
@@ -14,7 +14,7 @@ export default function Reveal({ children, delay = 0, direction = 'up', aboveFol
       variants={revealVariants}
       initial={reduce ? false : aboveFold ? 'present' : 'hidden'}
       whileInView="visible"
-      viewport={{ once: true }}
+      viewport={revealViewport}
     >
       {children}
     </motion.div>

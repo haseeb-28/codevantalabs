@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import Icon from './Icon';
 import SectionHeading from './SectionHeading';
 import { services } from '@/lib/content';
-import { desktopMotionQuery, motionTokens, scaleRevealVariants } from '@/lib/motion';
+import { cardStagger, desktopMotionQuery, scaleRevealVariants, revealViewport } from '@/lib/motion';
 
 function moveSpotlight(event) {
   if (event.pointerType !== 'mouse' || !window.matchMedia(desktopMotionQuery).matches) return;
@@ -32,10 +32,10 @@ export default function Services() {
               aria-labelledby={`svc-${s.id}`}
               onPointerMove={moveSpotlight}
               variants={scaleRevealVariants}
-              custom={{ delay: i * motionTokens.stagger }}
+              custom={{ delay: cardStagger(i) }}
               initial={reduce ? false : 'hidden'}
               whileInView="visible"
-              viewport={{ once: true }}
+              viewport={revealViewport}
             >
               <div className="relative flex h-full flex-col p-7 sm:p-8">
                 <span className="service-icon grid h-12 w-12 place-items-center rounded-2xl border border-cyan-300/25 bg-cyan-300/10 text-cyan-200">

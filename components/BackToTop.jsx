@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion';
+import { scrollToTop } from '@/lib/scroll';
 import Icon from './Icon';
 import { motionTokens } from '@/lib/motion';
 
@@ -21,7 +22,7 @@ export default function BackToTop() {
       aria-label="Back to top" aria-hidden={!visible} tabIndex={visible ? 0 : -1} data-visible={visible}
       onClick={() => {
         document.querySelector('header nav a')?.focus({ preventScroll: true });
-        window.scrollTo({ top: 0, behavior: reduce || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+        scrollToTop(reduce || window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       }}
     >
       <Icon name="arrowRight" className="back-to-top-arrow h-5 w-5 -rotate-90" />

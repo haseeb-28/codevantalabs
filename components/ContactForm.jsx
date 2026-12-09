@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { motion, useAnimationControls, useReducedMotion } from 'framer-motion';
 import { site } from '@/lib/site';
 import { EMPTY_INQUIRY, SERVICE_OPTIONS, validateInquiry } from '@/lib/contact';
-import { entrance, motionTokens } from '@/lib/motion';
+import { motionTokens, settle } from '@/lib/motion';
 
 const ORDER = ['name', 'email', 'service', 'details'];
 
@@ -31,7 +31,10 @@ export default function ContactForm() {
   const shake = () => {
     if (reduce) return;
     const distance = motionTokens.lift;
-    submitMotion.start({ x: [0, -distance, distance, 0], transition: { ...entrance, duration: motionTokens.errorDuration } });
+    submitMotion.start({
+      x: [0, -distance, distance / 2, 0],
+      transition: { ...settle, duration: motionTokens.errorDuration },
+    });
   };
 
   const update = (key) => (e) => {
@@ -103,9 +106,9 @@ export default function ContactForm() {
   if (status === 'sent') {
     return (
       <div role="status" className="glass-dark flex h-full flex-col items-start justify-center rounded-[28px] p-8 sm:p-10" style={{ minHeight: formHeight }}>
-        <span className="grid h-12 w-12 place-items-center rounded-full bg-electric/10 text-cyan-200">
+        <span className="contact-success-icon grid h-12 w-12 place-items-center rounded-full bg-electric/10 text-cyan-200">
           <svg aria-hidden="true" className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <motion.path d="m5 12.5 4.5 4.5L19 7.5" initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={entrance} />
+            <motion.path d="m5 12.5 4.5 4.5L19 7.5" initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={settle} />
           </svg>
         </span>
         <h3 className="mt-6 font-display text-3xl font-semibold text-slate-100">Inquiry sent</h3>

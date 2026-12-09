@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
+import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import Icon from './Icon';
 import SectionHeading from './SectionHeading';
 import { stack } from '@/lib/content';
-import { entrance, revealVariants } from '@/lib/motion';
+import { entrance, motionTokens, revealVariants } from '@/lib/motion';
 
 const STEP = 360 / stack.length;
 
@@ -32,6 +32,25 @@ export default function TechStack() {
   const radius = useMotionValue(120);
   const stageRef = useRef(null);
   const drag = useRef(null);
+  const inView = useInView(stageRef);
+
+  useEffect(() => {
+    if (reduce || !inView) return;
+
+    let frame;
+    let previous;
+    const spin = (now) => {
+      if (previous !== undefined && !drag.current && !rotation.isAnimating()) {
+        const seconds = Math.min(now - previous, 50) / 1000;
+        rotation.set((rotation.get() - seconds * motionTokens.techRingDegreesPerSecond) % 360);
+      }
+      previous = now;
+      frame = requestAnimationFrame(spin);
+    };
+
+    frame = requestAnimationFrame(spin);
+    return () => cancelAnimationFrame(frame);
+  }, [inView, reduce, rotation]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -46,6 +65,7 @@ export default function TechStack() {
   const ringTransform = useTransform([rotation, radius], ([rot, r]) => `translateZ(${-r}px) rotateX(-7deg) rotateY(${rot}deg)`);
 
   const onPointerDown = (e) => {
+    rotation.stop();
     drag.current = { x: e.clientX, start: rotation.get() };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
@@ -86,7 +106,7 @@ export default function TechStack() {
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
-          onPointerLeave={endDrag}
+          onLostPointerCapture={endDrag}
         >
           <div aria-hidden="true" className="glass-dark pointer-events-none absolute inset-0 rounded-[26px]" />
           <div aria-hidden="true" className="absolute left-1/2 top-[62%] h-24 w-[70%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(8_145_178/0.16),transparent)] blur-xl" />

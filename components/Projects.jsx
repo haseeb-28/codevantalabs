@@ -1,12 +1,14 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { AnimatePresence, LayoutGroup, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { AnimatePresence, LayoutGroup, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from 'framer-motion';
+import { useScrollProgress } from '@/lib/scroll';
 import Icon from './Icon';
 import SectionHeading from './SectionHeading';
 import ProjectPreview from './ProjectPreview';
+import TiltCard from './TiltCard';
 import { projectGroups, projects } from '@/lib/content';
-import { desktopMotionQuery, entrance, motionTokens, revealVariants } from '@/lib/motion';
+import { desktopMotionQuery, motionTokens, revealVariants, revealViewport, settle } from '@/lib/motion';
 
 const INITIAL_COUNT = 3;
 const desktopSnapshot = () => window.matchMedia(desktopMotionQuery).matches;
@@ -111,7 +113,7 @@ function CaseStudyButton({ project, onOpen }) {
 /* ------------------------------------------------------------------ */
 
 function PreviewMotion({ target, y }) {
-  const { scrollYProgress } = useScroll({ target, offset: ['start end', 'end start'] });
+  const scrollYProgress = useScrollProgress(target, 'top bottom', 'bottom top');
   const offset = useTransform(scrollYProgress, [0, 1], [-motionTokens.projectParallax / 2, motionTokens.projectParallax / 2]);
   useMotionValueEvent(offset, 'change', (value) => y.set(value));
   return null;
@@ -125,9 +127,9 @@ function ProjectCard({ project: p, index, tech, highlighted, parallax, onHighlig
   const previewRight = index % 2 === 0;
   return (
     <motion.article ref={ref} aria-labelledby={`project-${p.id}`} className="project-card glass-dark glass-hover group relative overflow-clip rounded-[28px]" data-highlighted={highlighted || undefined}
-      layout={reduce ? false : 'position'} initial={reduce ? false : 'hidden'} whileInView="visible" viewport={{ once: true }}
+      layout={reduce ? false : 'position'} initial={reduce ? false : 'hidden'} whileInView="visible" viewport={revealViewport}
       variants={revealVariants} custom={{ direction: previewRight ? 'left' : 'right', delay: (index % INITIAL_COUNT) * motionTokens.stagger }}
-      transition={{ layout: entrance }} exit={reduce ? undefined : { opacity: 0, transition: { ...entrance, duration: motionTokens.pageFade } }}
+      transition={{ layout: settle }} exit={reduce ? undefined : { opacity: 0, transition: settle }}
       data-motion-reveal
     >
       {p.flagship && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-linear-to-r from-electric to-royal" />}
@@ -150,7 +152,7 @@ function ProjectCard({ project: p, index, tech, highlighted, parallax, onHighlig
         <div ref={previewRef} className={`order-1 min-w-0 lg:col-span-7 ${previewRight ? 'lg:order-2' : ''}`}>
           {parallax && nearViewport && <PreviewMotion target={previewRef} y={previewY} />}
           <motion.div className="project-parallax" style={parallax ? { y: previewY } : undefined}>
-            <ProjectPreview project={p} />
+            <TiltCard><ProjectPreview project={p} /></TiltCard>
           </motion.div>
         </div>
       </div>
@@ -187,7 +189,7 @@ function CaseStudyDialog({ project, onClose }) {
     }
     const animation = dialog.getAnimations().find(({ animationName }) => animationName === 'dialog-out');
     if (animation) animation.finished.then(finish, finish);
-    else window.setTimeout(finish, motionTokens.duration * 1000);
+    else window.setTimeout(finish, motionTokens.feedbackDuration * 1000);
   };
 
   return (
@@ -328,7 +330,7 @@ export default function Projects() {
             {[{ id: 'all', label: 'All work' }, ...projectGroups].map((g) => (
               <button key={g.id} type="button" className="chip project-chip isolate flex-none" aria-pressed={group === g.id && !tech} onClick={() => chooseGroup(g.id)}>
                 {group === g.id && !tech && (
-                  <motion.span aria-hidden="true" className="project-chip-indicator" layoutId={reduce ? undefined : 'active-chip'} transition={{ layout: entrance }} />
+                  <motion.span aria-hidden="true" className="project-chip-indicator" layoutId={reduce ? undefined : 'active-chip'} transition={{ layout: settle }} />
                 )}
                 <span>{g.label}</span>
                 <span className="chip-count">{counts[g.id] || 0}</span>

@@ -5,7 +5,7 @@ import Icon from './Icon';
 import Process from './Process';
 import SectionHeading from './SectionHeading';
 import { homepage } from '@/lib/content';
-import { entrance, motionTokens, revealVariants } from '@/lib/motion';
+import { cardStagger, entrance, revealVariants, revealViewport, tapScale } from '@/lib/motion';
 import { site } from '@/lib/site';
 
 const capabilityPaths = [
@@ -33,14 +33,14 @@ export default function AboutSection() {
         <div>
           <SectionHeading id="about-title" title={about.title} eyebrow={`About ${site.name}`} stacked />
           <p className="mt-5 max-w-xl leading-relaxed text-slate-300">{about.description}</p>
-          <a href={site.quote.href} className="btn btn-primary mt-7">
+          <motion.a href={site.quote.href} className="btn btn-primary mt-7" data-motion-tap whileTap={reduce ? undefined : tapScale}>
             {site.quote.label}
             <Icon name="arrowRight" />
-          </a>
+          </motion.a>
         </div>
         <dl className="grid gap-3">
           {about.capabilities.map(({ label, detail }, index) => {
-            const delay = index * motionTokens.stagger;
+            const delay = cardStagger(index);
             return (
               <motion.div
                 key={label}
@@ -50,7 +50,7 @@ export default function AboutSection() {
                 custom={{ delay }}
                 initial={reduce ? false : 'hidden'}
                 whileInView="visible"
-                viewport={{ once: true }}
+                viewport={revealViewport}
               >
                 <svg aria-hidden="true" className="absolute left-4 top-5 h-5 w-5 text-cyan-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                   <motion.path d={capabilityPaths[index]} variants={reduce ? undefined : pathVariants} custom={{ delay }} />

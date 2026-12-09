@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import Icon from './Icon';
+import AmbientOrb from './AmbientOrb';
 import SectionHeading from './SectionHeading';
 import { homepage } from '@/lib/content';
 import { site } from '@/lib/site';
-import { motionTokens, revealVariants, scaleRevealVariants } from '@/lib/motion';
+import { cardStagger, motionTokens, revealVariants, revealViewport, scaleRevealVariants } from '@/lib/motion';
 
 const nodes = [
   [35, 202], [75, 75], [92, 301], [146, 138], [160, 242], [190, 42],
@@ -36,6 +37,7 @@ export default function AiHighlight() {
 
   return (
     <section id="ai" tabIndex={-1} aria-labelledby="ai-title" className="tech-section relative isolate overflow-clip py-20 lg:py-28">
+      <AmbientOrb className="right-0 top-0 h-80 w-full max-w-xl bg-[radial-gradient(closest-side,rgb(6_182_212/0.09),transparent)]" />
       <svg ref={network} aria-hidden="true" focusable="false" className="ai-network pointer-events-none absolute right-0 top-4 w-full max-w-3xl" viewBox="0 0 600 370" data-running={networkVisible && !reduce}>
         <g className="ai-network-edges">
           {edges.map(([a, b]) => <line key={`${a}-${b}`} x1={nodes[a][0]} y1={nodes[a][1]} x2={nodes[b][0]} y2={nodes[b][1]} />)}
@@ -53,9 +55,9 @@ export default function AiHighlight() {
         <ul className="mt-10 grid gap-4 md:grid-cols-3">
           {ai.offerings.map(({ icon, title, detail }, index) => (
             <motion.li key={title} className="glass-dark glass-hover rounded-2xl p-6 sm:p-8" data-motion-reveal
-              variants={revealVariants} custom={{ delay: index * motionTokens.stagger }}
-              initial={reduce ? false : 'hidden'} whileInView="visible" viewport={{ once: true }}>
-              <motion.span className="inline-flex" data-motion-reveal variants={scaleRevealVariants} custom={{ delay: (index + 1) * motionTokens.stagger }}>
+              variants={revealVariants} custom={{ delay: cardStagger(index) }}
+              initial={reduce ? false : 'hidden'} whileInView="visible" viewport={revealViewport}>
+              <motion.span className="inline-flex" data-motion-reveal variants={scaleRevealVariants} custom={{ delay: cardStagger(index) + motionTokens.stagger }}>
                 <Icon name={icon} className="h-8 w-8 text-cyan-300" />
               </motion.span>
               <h3 className="mt-6 font-display text-2xl font-semibold">{title}</h3>

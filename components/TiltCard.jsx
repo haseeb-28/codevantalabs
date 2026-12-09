@@ -1,30 +1,20 @@
 'use client';
 
-import { useRef, useSyncExternalStore } from 'react';
-import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import { desktopMotionQuery, motionTokens } from '@/lib/motion';
 
-const subscribe = () => () => {};
-const getClientSnapshot = () => true;
-const getServerSnapshot = () => false;
-
-// Card that tilts toward the cursor with a soft light that follows it.
-// Mouse only: touch and reduced-motion users get a flat card.
-export default function TiltCard({ children, className = '', as = 'article', ...rest }) {
-  const mounted = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
+export default function TiltCard({ children }) {
   const reduce = useReducedMotion();
   const ref = useRef(null);
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
   const sx = useSpring(px, { duration: motionTokens.duration, bounce: 0 });
   const sy = useSpring(py, { duration: motionTokens.duration, bounce: 0 });
-  const rotateY = useTransform(sx, [0, 1], [-7, 7]);
-  const rotateX = useTransform(sy, [0, 1], [6, -6]);
-  const lx = useTransform(sx, (v) => `${v * 100}%`);
-  const ly = useTransform(sy, (v) => `${v * 100}%`);
-  const light = useMotionTemplate`radial-gradient(520px circle at ${lx} ${ly}, rgb(8 145 178 / 0.08), transparent 42%)`;
-
-  const Tag = motion[as] || motion.article;
+  const rotateY = useTransform(sx, [0, 1], [-3, 3]);
+  const rotateX = useTransform(sy, [0, 1], [3, -3]);
+  const x = useTransform(sx, (v) => `${50 + (v - 0.5) * 100}%`);
+  const y = useTransform(sy, (v) => `${50 + (v - 0.5) * 100}%`);
 
   function onPointerMove(e) {
     if (reduce || !ref.current || e.pointerType !== 'mouse' ||
@@ -39,37 +29,17 @@ export default function TiltCard({ children, className = '', as = 'article', ...
     py.set(0.5);
   }
 
-  // Prevent SSR/Hydration mismatch by returning flat card prior to mounting
-  if (!mounted) {
-    const FallbackTag = as;
-    return (
-      <FallbackTag className={`group glass-dark glass-hover relative h-full rounded-[26px] ${className}`} {...rest}>
-        <div className="relative h-full">{children}</div>
-      </FallbackTag>
-    );
-  }
-
   return (
-    <Tag
-      ref={ref}
-      onPointerMove={onPointerMove}
-      onPointerLeave={onPointerLeave}
-      className={`motion-tilt group glass-dark glass-hover relative h-full rounded-[26px] ${className}`}
-      style={{
-        transformStyle: 'preserve-3d',
-        rotateX: reduce ? 0 : rotateX,
-        rotateY: reduce ? 0 : rotateY,
-      }}
-      {...rest}
-    >
-      <motion.div
-        aria-hidden="true"
-        className="motion-spotlight pointer-events-none absolute -inset-px rounded-[26px] opacity-0"
-        style={{ background: light }}
-      />
-      <div className="motion-tilt-content relative h-full" style={{ transform: reduce ? 'none' : 'translateZ(28px)' }}>
+    <div ref={ref} className="tilt-stage relative [perspective:900px]" onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
+      <motion.div className="motion-tilt relative" style={reduce ? undefined : { rotateX, rotateY }}>
         {children}
-      </div>
-    </Tag>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-clip rounded-[26px]">
+          <motion.div
+            className="motion-spotlight absolute -top-1/2 -left-1/2 h-full w-full bg-[radial-gradient(closest-side,rgb(103_232_249/0.15),transparent)] opacity-0"
+            style={{ x, y }}
+          />
+        </div>
+      </motion.div>
+    </div>
   );
 }

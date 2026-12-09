@@ -6,6 +6,8 @@ import localFont from 'next/font/local';
 import './globals.css';
 import Navbar, { TopContactBar } from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import SmoothScroll from '@/components/SmoothScroll';
+import MotionProvider from '@/components/MotionProvider';
 import { motionCss } from '@/lib/motion';
 import { site } from '@/lib/site';
 
@@ -83,10 +85,13 @@ export default function RootLayout({ children }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, '\\u003c') }}
         />
         <a href="#main" className="skip-link">Skip to content</a>
-        <TopContactBar />
-        <Navbar />
-        {children}
-        <Footer />
+        <SmoothScroll />
+        <MotionProvider>
+          <TopContactBar />
+          <Navbar />
+          {children}
+          <Footer />
+        </MotionProvider>
       </body>
     </html>
   );
