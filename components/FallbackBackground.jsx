@@ -104,7 +104,7 @@ export default function FallbackBackground({ animate = true, showEmblem = true }
       {showEmblem ? (
         <div className="pointer-events-none absolute left-1/2 top-[13%] w-[62vw] max-w-[320px] -translate-x-1/2 md:left-auto md:right-[8%] md:top-1/2 md:w-[34vw] md:max-w-[440px] md:-translate-y-1/2 md:translate-x-0">
           <div className="absolute inset-[-25%] rounded-full bg-[radial-gradient(closest-side,rgb(37_99_235/0.26),rgb(6_182_212/0.1)_55%,transparent)]" />
-          <Image src="/logo-emblem.webp" alt="" width={460} height={380} priority className="emblem-float relative h-auto w-full" />
+          <Image src="/logo-emblem.webp" alt="" width={460} height={380} priority className="relative h-auto w-full" />
         </div>
       ) : null}
     </div>

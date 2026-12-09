@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { LayoutGroup, motion, useReducedMotion, useScroll } from 'framer-motion';
 import Logo from './Logo';
 import Icon from './Icon';
 import { site } from '@/lib/site';
+import { entrance, revealVariants, staggerVariants } from '@/lib/motion';
 
 const SECTION_IDS = site.nav.map((item) => item.href.slice(1));
 
@@ -48,19 +50,30 @@ export default function Navbar() {
   const homePrefix = isHome ? '' : '/';
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState('');
+  const activeRef = useRef('');
   const toggleRef = useRef(null);
+  const headerRef = useRef(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll();
 
   // Keep the active-section highlight in sync with scrolling.
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
-      setActive(currentSection());
+      const header = headerRef.current;
+      const condensed = String(window.scrollY >= 80);
+      if (header && header.dataset.condensed !== condensed) header.dataset.condensed = condensed;
+      if (!isHome) return;
+      const section = currentSection();
+      if (section !== activeRef.current) {
+        activeRef.current = section;
+        setActive(section);
+      }
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-    if (!isHome) return undefined;
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
@@ -98,75 +111,79 @@ export default function Navbar() {
   const closeMenu = () => setOpen(false);
 
   return (
-    <header className="home-nav tech-section glass-dark sticky top-0 z-50 shrink-0 border-x-0 border-t-0" data-section={isHome ? active || 'hero' : undefined}>
-      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-8" aria-label="Main">
-        <Logo href={`${homePrefix}#top`} dark />
-
-        <ul className="hidden items-center gap-7 lg:flex">
-          {site.nav.map((item) => {
-            const isActive = isHome && active === item.href.slice(1);
-            return (
-              <li key={item.href}>
-                <a
-                  href={homePrefix + item.href}
-                  aria-current={isActive ? 'true' : undefined}
-                  className={`relative py-2 text-sm transition-colors hover:text-white motion-reduce:transition-none ${isActive ? 'text-white' : 'text-slate-300'}`}
-                >
-                  {item.label}
-                  <span
-                    aria-hidden="true"
-                    className={`absolute inset-x-0 -bottom-0.5 h-[2px] origin-left rounded-full bg-linear-to-r from-electric to-royal transition-transform duration-300 motion-reduce:transition-none ${
-                      isActive ? 'scale-x-100' : 'scale-x-0'
-                    }`}
-                  />
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <a href={homePrefix + site.quote.href} onClick={closeMenu} className="btn btn-primary btn-sm whitespace-nowrap max-sm:px-3 max-sm:text-xs">
-            {site.quote.label}
-          </a>
-          <button
-            ref={toggleRef}
-            type="button"
-            className="grid h-11 w-11 place-items-center rounded-full text-white lg:hidden"
-            aria-expanded={open}
-            aria-controls={open ? 'mobile-menu' : undefined}
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            onClick={() => setOpen((v) => !v)}
-          >
-            <Icon name={open ? 'close' : 'menu'} className="h-6 w-6" />
-          </button>
-        </div>
-      </nav>
-
-      {open ? (
-        <nav id="mobile-menu" aria-label="Mobile" className="glass-dark glass-chrome absolute inset-x-0 top-full max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain rounded-b-3xl px-5 pb-6 pt-2 lg:hidden">
-          <ul className="flex flex-col">
-            {site.nav.map((item) => {
-              const isActive = isHome && active === item.href.slice(1);
-              return (
-                <li key={item.href}>
-                  <a
-                    href={homePrefix + item.href}
-                    onClick={closeMenu}
-                    aria-current={isActive ? 'true' : undefined}
-                    className={`flex items-center justify-between border-b border-white/12 py-4 font-display text-xl transition-colors motion-reduce:transition-none ${
-                      isActive ? 'text-cyan-300' : 'text-white'
-                    }`}
-                  >
-                    {item.label}
-                    <Icon name="arrowRight" className="h-5 w-5 text-slate-300" />
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+    <>
+      <motion.div aria-hidden="true" className="nav-progress pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-linear-to-r from-electric to-royal motion-reduce:hidden" style={{ scaleX: scrollYProgress }} />
+      <header ref={headerRef} className="home-nav tech-section sticky top-0 z-50 shrink-0" data-section={isHome ? active || 'hero' : undefined}>
+        <nav className="nav-inner relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-8" aria-label="Main">
+          <Logo href={`${homePrefix}#top`} dark />
+  
+          <LayoutGroup id="main-nav">
+            <ul className="hidden items-center gap-7 lg:flex">
+              {site.nav.map((item) => {
+                const isActive = isHome && active === item.href.slice(1);
+                return (
+                  <li key={item.href}>
+                    <a
+                      href={homePrefix + item.href}
+                      aria-current={isActive ? 'true' : undefined}
+                      className={`relative py-2 text-sm hover:text-white ${isActive ? 'text-white' : 'text-slate-300'}`}
+                    >
+                      {item.label}
+                      {isActive && (reduce ? (
+                        <span aria-hidden="true" className="nav-underline" />
+                      ) : (
+                        <motion.span aria-hidden="true" className="nav-underline" layoutId="active-underline" transition={{ layout: entrance }} />
+                      ))}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </LayoutGroup>
+  
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <a href={homePrefix + site.quote.href} onClick={closeMenu} className="btn btn-primary btn-sm whitespace-nowrap max-sm:px-3 max-sm:text-xs">
+              {site.quote.label}
+            </a>
+            <button
+              ref={toggleRef}
+              type="button"
+              className="grid h-11 w-11 place-items-center rounded-full text-white lg:hidden"
+              aria-expanded={open}
+              aria-controls={open ? 'mobile-menu' : undefined}
+              aria-label={open ? 'Close menu' : 'Open menu'}
+              onClick={() => setOpen((v) => !v)}
+            >
+              <Icon name={open ? 'close' : 'menu'} className="h-6 w-6" />
+            </button>
+          </div>
         </nav>
-      ) : null}
-    </header>
+  
+        {open ? (
+          <motion.nav id="mobile-menu" aria-label="Mobile" initial={reduce ? false : 'hidden'} animate="visible" variants={revealVariants} custom={{ direction: 'down' }} className="mobile-drawer glass-dark glass-chrome absolute inset-x-0 top-full max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain rounded-b-3xl px-5 pb-6 pt-2 lg:hidden" data-motion-reveal>
+            <motion.ul className="flex flex-col" variants={reduce ? undefined : staggerVariants}>
+              {site.nav.map((item) => {
+                const isActive = isHome && active === item.href.slice(1);
+                return (
+                  <motion.li key={item.href} variants={reduce ? undefined : revealVariants} custom={{ direction: 'down' }} data-motion-reveal>
+                    <a
+                      href={homePrefix + item.href}
+                      onClick={closeMenu}
+                      aria-current={isActive ? 'true' : undefined}
+                      className={`flex items-center justify-between border-b border-white/12 py-4 font-display text-xl ${
+                        isActive ? 'text-cyan-300' : 'text-white'
+                      }`}
+                    >
+                      {item.label}
+                      <Icon name="arrowRight" className="h-5 w-5 text-slate-300" />
+                    </a>
+                  </motion.li>
+                );
+              })}
+            </motion.ul>
+          </motion.nav>
+        ) : null}
+      </header>
+    </>
   );
 }

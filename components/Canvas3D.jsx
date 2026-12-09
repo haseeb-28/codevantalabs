@@ -421,18 +421,19 @@ export default function Canvas3D({ active = true, onReady }) {
   const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2));
 
   useEffect(() => {
+    if (!active) return undefined;
     const onMove = (e) => {
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
     };
     window.addEventListener('pointermove', onMove, { passive: true });
     return () => window.removeEventListener('pointermove', onMove);
-  }, []);
+  }, [active]);
 
   return (
     <Canvas
       dpr={dpr}
-      frameloop={active ? 'always' : 'never'}
+      frameloop={active ? 'always' : 'demand'}
       camera={{ position: [0, 0.35, 7.5], fov: 40, near: 0.1, far: 60 }}
       gl={{ antialias: !lite, alpha: true, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
@@ -454,7 +455,7 @@ export default function Canvas3D({ active = true, onReady }) {
       <Floor cols={lite ? 44 : 72} rows={lite ? 40 : 64} />
       <Dust count={lite ? 350 : 900} />
       <Crystal />
-      <Rig />
+      {active && <Rig />}
     </Canvas>
   );
 }

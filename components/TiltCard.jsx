@@ -2,6 +2,7 @@
 
 import { useRef, useSyncExternalStore } from 'react';
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
+import { desktopMotionQuery, motionTokens } from '@/lib/motion';
 
 const subscribe = () => () => {};
 const getClientSnapshot = () => true;
@@ -15,8 +16,8 @@ export default function TiltCard({ children, className = '', as = 'article', ...
   const ref = useRef(null);
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
-  const sx = useSpring(px, { stiffness: 170, damping: 18, mass: 0.6 });
-  const sy = useSpring(py, { stiffness: 170, damping: 18, mass: 0.6 });
+  const sx = useSpring(px, { duration: motionTokens.duration, bounce: 0 });
+  const sy = useSpring(py, { duration: motionTokens.duration, bounce: 0 });
   const rotateY = useTransform(sx, [0, 1], [-7, 7]);
   const rotateX = useTransform(sy, [0, 1], [6, -6]);
   const lx = useTransform(sx, (v) => `${v * 100}%`);
@@ -26,7 +27,8 @@ export default function TiltCard({ children, className = '', as = 'article', ...
   const Tag = motion[as] || motion.article;
 
   function onPointerMove(e) {
-    if (reduce || !ref.current) return;
+    if (reduce || !ref.current || e.pointerType !== 'mouse' ||
+      !window.matchMedia(desktopMotionQuery).matches) return;
     const rect = ref.current.getBoundingClientRect();
     px.set((e.clientX - rect.left) / rect.width);
     py.set((e.clientY - rect.top) / rect.height);
@@ -52,7 +54,7 @@ export default function TiltCard({ children, className = '', as = 'article', ...
       ref={ref}
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
-      className={`group glass-dark glass-hover relative h-full rounded-[26px] ${className}`}
+      className={`motion-tilt group glass-dark glass-hover relative h-full rounded-[26px] ${className}`}
       style={{
         transformStyle: 'preserve-3d',
         rotateX: reduce ? 0 : rotateX,
@@ -62,10 +64,10 @@ export default function TiltCard({ children, className = '', as = 'article', ...
     >
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-px rounded-[26px] opacity-0 transition-opacity duration-300 group-hover:opacity-100 motion-reduce:transition-none"
+        className="motion-spotlight pointer-events-none absolute -inset-px rounded-[26px] opacity-0"
         style={{ background: light }}
       />
-      <div className="relative h-full" style={{ transform: reduce ? 'none' : 'translateZ(28px)' }}>
+      <div className="motion-tilt-content relative h-full" style={{ transform: reduce ? 'none' : 'translateZ(28px)' }}>
         {children}
       </div>
     </Tag>

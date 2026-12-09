@@ -1,16 +1,18 @@
+'use client';
+
 import Image from 'next/image';
+import { motion, useReducedMotion } from 'framer-motion';
 import Icon from './Icon';
 import SectionHeading from './SectionHeading';
 import { homepage, projectGroups } from '@/lib/content';
+import { motionTokens, revealVariants } from '@/lib/motion';
 
 export function ClientTrust() {
   const { partners } = homepage.trust;
   return (
     <section aria-labelledby="client-trust-title" className="tech-section py-8">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <h2 id="client-trust-title" className="section-label text-center">
-          {partners.length ? 'Companies That Trust Us' : 'Selected project disciplines'}
-        </h2>
+        <SectionHeading id="client-trust-title" title={partners.length ? 'Companies That Trust Us' : 'Selected project disciplines'} stacked compact />
         <ul className="glass-dark mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 rounded-2xl px-5 py-4 text-center text-sm font-semibold text-slate-300">
           {partners.length ? partners.map(({ name, logo }) => (
             <li key={name}>
@@ -25,17 +27,29 @@ export function ClientTrust() {
 
 export function WhyChooseUs() {
   const { pillars, reviews } = homepage.trust;
+  const reduce = useReducedMotion();
   return (
     <section aria-labelledby="value-title" className="tech-section py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="mx-auto max-w-7xl overflow-x-clip px-5 pt-2 sm:px-8">
         <SectionHeading id="value-title" title="Why Choose Us" />
         <ul className="grid gap-4 md:grid-cols-3">
-          {pillars.map(({ icon, title, detail }) => (
-            <li key={title} className="glass-dark glass-hover rounded-2xl p-6 sm:p-8">
-              <Icon name={icon} className="h-7 w-7 text-cyan-200" />
-              <h3 className="mt-5 font-display text-2xl font-semibold">{title}</h3>
-              <p className="mt-3 leading-relaxed text-slate-300">{detail}</p>
-            </li>
+          {pillars.map(({ icon, title, detail }, index) => (
+            <motion.li
+              key={title}
+              data-motion-reveal
+              custom={{ direction: index % 2 === 0 ? 'left' : 'right', delay: index * motionTokens.stagger }}
+              variants={revealVariants}
+              initial={reduce ? false : 'hidden'}
+              whileInView="visible"
+              viewport={{ once: true }}
+            >
+              <div className="why-card glass-dark relative h-full rounded-2xl p-6 sm:p-8">
+                <span className="why-ring" aria-hidden="true" />
+                <Icon name={icon} className="h-7 w-7 text-cyan-200" />
+                <h3 className="mt-5 font-display text-2xl font-semibold">{title}</h3>
+                <p className="mt-3 leading-relaxed text-slate-300">{detail}</p>
+              </div>
+            </motion.li>
           ))}
         </ul>
         {reviews.length > 0 && (

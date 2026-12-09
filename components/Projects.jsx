@@ -1,12 +1,22 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { AnimatePresence, LayoutGroup, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import Icon from './Icon';
 import SectionHeading from './SectionHeading';
 import ProjectPreview from './ProjectPreview';
 import { projectGroups, projects } from '@/lib/content';
+import { desktopMotionQuery, entrance, motionTokens, revealVariants } from '@/lib/motion';
 
 const INITIAL_COUNT = 3;
+const desktopSnapshot = () => window.matchMedia(desktopMotionQuery).matches;
+const serverSnapshot = () => false;
+
+function subscribeDesktop(callback) {
+  const media = window.matchMedia(desktopMotionQuery);
+  media.addEventListener('change', callback);
+  return () => media.removeEventListener('change', callback);
+}
 
 /* ------------------------------------------------------------------ */
 /* Pieces                                                              */
@@ -15,7 +25,7 @@ const INITIAL_COUNT = 3;
 function LiveLink({ href, title }) {
   if (!href) return null;
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 transition-colors hover:text-white">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white">
       Live site
       <Icon name="external" className="h-4 w-4" />
       <span className="sr-only"> for {title} (opens in a new tab)</span>
@@ -35,12 +45,21 @@ function Badges({ project }) {
 }
 
 // Tech pills double as a filter: pressing one shows every project built with it.
-function StackPills({ project, tech, onTech }) {
+function StackPills({ project, tech, onTech, onHighlight }) {
   return (
     <ul className="flex flex-wrap gap-2" aria-label={`${project.title} stack`}>
       {project.stack.map((t) => (
         <li key={t}>
-          <button type="button" className="tag" aria-pressed={tech === t} onClick={() => onTech(t)}>
+          <button
+            type="button"
+            className="tag project-tag"
+            aria-pressed={tech === t}
+            onClick={() => onTech(t)}
+            onPointerEnter={(event) => {
+              if (event.pointerType === 'mouse' && window.matchMedia(desktopMotionQuery).matches) onHighlight(t);
+            }}
+            onPointerLeave={() => onHighlight(null)}
+          >
             {t}
           </button>
         </li>
@@ -91,12 +110,29 @@ function CaseStudyButton({ project, onOpen }) {
 /* Cards                                                               */
 /* ------------------------------------------------------------------ */
 
-function ProjectCard({ project: p, tech, onTech, onOpen }) {
+function PreviewMotion({ target, y }) {
+  const { scrollYProgress } = useScroll({ target, offset: ['start end', 'end start'] });
+  const offset = useTransform(scrollYProgress, [0, 1], [-motionTokens.projectParallax / 2, motionTokens.projectParallax / 2]);
+  useMotionValueEvent(offset, 'change', (value) => y.set(value));
+  return null;
+}
+
+function ProjectCard({ project: p, index, tech, highlighted, parallax, onHighlight, onTech, onOpen, ref }) {
+  const reduce = useReducedMotion();
+  const previewRef = useRef(null);
+  const nearViewport = useInView(previewRef, { margin: '120px' });
+  const previewY = useMotionValue(0);
+  const previewRight = index % 2 === 0;
   return (
-    <article aria-labelledby={`project-${p.id}`} className="glass-dark glass-hover group relative overflow-clip rounded-[28px]">
+    <motion.article ref={ref} aria-labelledby={`project-${p.id}`} className="project-card glass-dark glass-hover group relative overflow-clip rounded-[28px]" data-highlighted={highlighted || undefined}
+      layout={reduce ? false : 'position'} initial={reduce ? false : 'hidden'} whileInView="visible" viewport={{ once: true }}
+      variants={revealVariants} custom={{ direction: previewRight ? 'left' : 'right', delay: (index % INITIAL_COUNT) * motionTokens.stagger }}
+      transition={{ layout: entrance }} exit={reduce ? undefined : { opacity: 0, transition: { ...entrance, duration: motionTokens.pageFade } }}
+      data-motion-reveal
+    >
       {p.flagship && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-linear-to-r from-electric to-royal" />}
       <div className="grid items-center gap-8 p-5 sm:p-8 lg:grid-cols-12 lg:gap-12 lg:p-10">
-        <div className="order-2 min-w-0 lg:col-span-5 lg:group-odd:order-1">
+        <div className={`order-2 min-w-0 lg:col-span-5 ${previewRight ? 'lg:order-1' : ''}`}>
           <Badges project={p} />
           <h3 id={`project-${p.id}`} className="mt-5 font-display text-[clamp(2.2rem,4vw,3.2rem)] font-semibold leading-[1] tracking-[-0.01em]">
             {p.title}
@@ -104,18 +140,21 @@ function ProjectCard({ project: p, tech, onTech, onOpen }) {
           <p className="mt-4 max-w-[52ch] text-[1.05rem] leading-relaxed text-slate-300">{p.summary}</p>
           <BuiltList items={p.built?.slice(0, 2)} className="mt-5" />
           <div className="mt-7">
-            <StackPills project={p} tech={tech} onTech={onTech} />
+            <StackPills project={p} tech={tech} onTech={onTech} onHighlight={onHighlight} />
           </div>
           <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
             <CaseStudyButton project={p} onOpen={onOpen} />
             <LiveLink href={p.liveUrl} title={p.title} />
           </div>
         </div>
-        <div className="order-1 min-w-0 lg:col-span-7 lg:group-odd:order-2">
-          <ProjectPreview project={p} />
+        <div ref={previewRef} className={`order-1 min-w-0 lg:col-span-7 ${previewRight ? 'lg:order-2' : ''}`}>
+          {parallax && nearViewport && <PreviewMotion target={previewRef} y={previewY} />}
+          <motion.div className="project-parallax" style={parallax ? { y: previewY } : undefined}>
+            <ProjectPreview project={p} />
+          </motion.div>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }
 
@@ -133,7 +172,23 @@ function CaseStudyDialog({ project, onClose }) {
     if (project && dialog && !dialog.open) dialog.showModal();
   }, [project]);
 
-  const close = () => ref.current?.close();
+  const close = (afterClose) => {
+    const dialog = ref.current;
+    if (!dialog?.open || dialog.dataset.closing) return;
+    const finish = () => {
+      dialog.close();
+      delete dialog.dataset.closing;
+      afterClose?.();
+    };
+    dialog.dataset.closing = 'true';
+    if (window.getComputedStyle(dialog).animationName !== 'dialog-out') {
+      finish();
+      return;
+    }
+    const animation = dialog.getAnimations().find(({ animationName }) => animationName === 'dialog-out');
+    if (animation) animation.finished.then(finish, finish);
+    else window.setTimeout(finish, motionTokens.duration * 1000);
+  };
 
   return (
     <dialog
@@ -141,6 +196,15 @@ function CaseStudyDialog({ project, onClose }) {
       className="tech-section case-dialog"
       aria-labelledby="case-title"
       onClose={onClose}
+      onKeyDownCapture={(event) => {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        close();
+      }}
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
       onClick={(e) => {
         // A click on the dialog element itself is a click on the backdrop.
         if (e.target === e.currentTarget) close();
@@ -156,7 +220,7 @@ function CaseStudyDialog({ project, onClose }) {
               </h3>
               {project.client ? <p className="mt-2 text-sm text-slate-300">Built for {project.client}</p> : null}
             </div>
-            <button type="button" onClick={close} className="btn btn-ghost btn-icon flex-none" aria-label="Close case study">
+            <button type="button" onClick={() => close()} className="btn btn-ghost btn-icon flex-none" aria-label="Close case study">
               <Icon name="close" />
             </button>
           </div>
@@ -201,7 +265,11 @@ function CaseStudyDialog({ project, onClose }) {
                 <span className="sr-only">(opens in a new tab)</span>
               </a>
             ) : null}
-            <a href="#contact" onClick={close} className={`btn ${project.liveUrl ? 'btn-ghost' : 'btn-primary'}`}>
+            <a href="#contact" onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              close(() => { window.location.hash = '#contact'; });
+            }} className={`btn ${project.liveUrl ? 'btn-ghost' : 'btn-primary'}`}>
               {project.kind === 'concept' ? 'Build something like this' : 'Discuss a similar project'}
             </a>
           </div>
@@ -216,6 +284,9 @@ function CaseStudyDialog({ project, onClose }) {
 /* ------------------------------------------------------------------ */
 
 export default function Projects() {
+  const reduce = useReducedMotion();
+  const parallax = useSyncExternalStore(subscribeDesktop, desktopSnapshot, serverSnapshot);
+  const [hoveredTech, setHoveredTech] = useState(null);
   const [group, setGroup] = useState('all');
   const [tech, setTech] = useState(null);
   const [showAll, setShowAll] = useState(false);
@@ -233,31 +304,38 @@ export default function Projects() {
   const hiddenCount = filtered.length - visible.length;
 
   const chooseGroup = (id) => {
+    setHoveredTech(null);
     setGroup(id);
     setTech(null);
   };
   const toggleTech = (t) => {
+    setHoveredTech(null);
     setTech((cur) => (cur === t ? null : t));
     setGroup('all');
   };
   const openProject = projects.find((p) => p.id === openId) || null;
 
   return (
-    <section id="projects" aria-labelledby="projects-title" className="tech-section py-20 lg:py-28">
+    <section id="projects" tabIndex={-1} aria-labelledby="projects-title" className="tech-section overflow-x-clip py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading id="projects-title" title="Projects">
           Products we have shipped, work for clients, and concept builds that show what each of our practices can deliver.
         </SectionHeading>
 
         <div className="mb-8 flex flex-col gap-3">
+          <LayoutGroup id="project-filters">
           <div role="group" aria-label="Filter projects by category" className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:px-1">
             {[{ id: 'all', label: 'All work' }, ...projectGroups].map((g) => (
-              <button key={g.id} type="button" className="chip flex-none" aria-pressed={group === g.id && !tech} onClick={() => chooseGroup(g.id)}>
-                {g.label}
+              <button key={g.id} type="button" className="chip project-chip isolate flex-none" aria-pressed={group === g.id && !tech} onClick={() => chooseGroup(g.id)}>
+                {group === g.id && !tech && (
+                  <motion.span aria-hidden="true" className="project-chip-indicator" layoutId={reduce ? undefined : 'active-chip'} transition={{ layout: entrance }} />
+                )}
+                <span>{g.label}</span>
                 <span className="chip-count">{counts[g.id] || 0}</span>
               </button>
             ))}
           </div>
+          </LayoutGroup>
           <p aria-live="polite" className="flex min-h-9 items-center gap-3 text-sm text-slate-300">
             {tech ? (
               <>
@@ -274,10 +352,13 @@ export default function Projects() {
           </p>
         </div>
 
-        <div className="grid gap-6">
-          {visible.map((p) => (
-            <ProjectCard key={p.id} project={p} tech={tech} onTech={toggleTech} onOpen={setOpenId} />
+        <div className="relative grid gap-6">
+          <AnimatePresence mode="popLayout">
+          {visible.map((p, index) => (
+            <ProjectCard key={p.id} project={p} index={index} tech={tech} parallax={parallax && !reduce} highlighted={!reduce && p.stack.includes(hoveredTech)}
+              onHighlight={setHoveredTech} onTech={toggleTech} onOpen={setOpenId} />
           ))}
+          </AnimatePresence>
         </div>
 
         {hiddenCount > 0 ? (

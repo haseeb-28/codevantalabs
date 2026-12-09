@@ -1,10 +1,37 @@
-export default function SectionHeading({ id, title, children, as: Heading = 'h2' }) {
+'use client';
+
+import { motion, useReducedMotion } from 'framer-motion';
+import { entrance, fadeVariants, motionTokens, revealVariants } from '@/lib/motion';
+
+const lineVariants = {
+  hidden: { scaleX: 0 },
+  visible: ({ delay }) => ({ scaleX: 1, transition: { ...entrance, delay } }),
+};
+
+export default function SectionHeading({ id, title, children, eyebrow, as: Heading = 'h2', stacked = false, compact = false }) {
+  const reduce = useReducedMotion();
+  const headingDelay = eyebrow ? motionTokens.stagger : 0;
   return (
-    <div className="mb-9 grid gap-5 lg:mb-12 lg:grid-cols-12 lg:items-end">
-      <Heading id={id} className="section-title lg:col-span-7">
-        {title}
-      </Heading>
-      {children ? <p className="section-description max-w-xl text-[1.05rem] leading-relaxed lg:col-span-5 lg:justify-self-end">{children}</p> : null}
-    </div>
+    <motion.div
+      className={stacked ? 'grid gap-5' : 'mb-9 grid gap-5 lg:mb-12 lg:grid-cols-12 lg:items-end'}
+      initial={reduce ? false : 'hidden'}
+      whileInView="visible"
+      viewport={{ once: true }}
+    >
+      <div className={`min-w-0 ${stacked ? '' : 'lg:col-span-7'} ${compact ? 'text-center' : ''}`}>
+        {eyebrow && <motion.p className="section-label mb-4" variants={fadeVariants} data-motion-reveal>{eyebrow}</motion.p>}
+        <Heading id={id} className={`section-heading-mask ${compact ? 'section-label' : 'section-title'}`}>
+          <motion.span className="block" custom={{ delay: headingDelay }} variants={revealVariants} data-motion-reveal>{title}</motion.span>
+        </Heading>
+        <motion.span
+          aria-hidden="true"
+          className={`mt-4 block h-0.5 w-12 origin-left rounded-full bg-linear-to-r from-electric to-royal ${compact ? 'mx-auto' : ''}`}
+          custom={{ delay: headingDelay + motionTokens.stagger }}
+          variants={lineVariants}
+          data-motion-reveal
+        />
+      </div>
+      {children ? <p className={`section-description max-w-xl text-[1.05rem] leading-relaxed ${stacked ? '' : 'lg:col-span-5 lg:justify-self-end'}`}>{children}</p> : null}
+    </motion.div>
   );
 }

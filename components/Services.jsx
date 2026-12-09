@@ -1,11 +1,23 @@
-import TiltCard from './TiltCard';
+'use client';
+
+import { motion, useReducedMotion } from 'framer-motion';
 import Icon from './Icon';
 import SectionHeading from './SectionHeading';
 import { services } from '@/lib/content';
+import { desktopMotionQuery, motionTokens, scaleRevealVariants } from '@/lib/motion';
+
+function moveSpotlight(event) {
+  if (event.pointerType !== 'mouse' || !window.matchMedia(desktopMotionQuery).matches) return;
+  const card = event.currentTarget;
+  const bounds = card.getBoundingClientRect();
+  card.style.setProperty('--spot-x', `${event.clientX - bounds.left}px`);
+  card.style.setProperty('--spot-y', `${event.clientY - bounds.top}px`);
+}
 
 export default function Services() {
+  const reduce = useReducedMotion();
   return (
-    <section id="services" aria-labelledby="services-title" className="tech-section py-20 lg:py-28">
+    <section id="services" tabIndex={-1} aria-labelledby="services-title" className="tech-section py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading id="services-title" title="Software development and digital marketing">
           From web and mobile development to paid ads and SEO, choose the services your project needs.
@@ -13,9 +25,20 @@ export default function Services() {
 
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-6">
           {services.map((s, i) => (
-            <TiltCard key={s.id} className={i < 4 ? 'lg:col-span-3' : 'lg:col-span-2'} aria-labelledby={`svc-${s.id}`}>
-              <div className="flex h-full flex-col p-7 sm:p-8">
-                <span className="grid h-12 w-12 place-items-center rounded-2xl border border-cyan-300/25 bg-cyan-300/10 text-cyan-200">
+            <motion.article
+              key={s.id}
+              data-motion-reveal
+              className={`service-card glass-dark glass-hover relative isolate overflow-clip rounded-[26px] ${i < 4 ? 'lg:col-span-3' : 'lg:col-span-2'}`}
+              aria-labelledby={`svc-${s.id}`}
+              onPointerMove={moveSpotlight}
+              variants={scaleRevealVariants}
+              custom={{ delay: i * motionTokens.stagger }}
+              initial={reduce ? false : 'hidden'}
+              whileInView="visible"
+              viewport={{ once: true }}
+            >
+              <div className="relative flex h-full flex-col p-7 sm:p-8">
+                <span className="service-icon grid h-12 w-12 place-items-center rounded-2xl border border-cyan-300/25 bg-cyan-300/10 text-cyan-200">
                   <Icon name={s.icon} className="h-6 w-6" />
                 </span>
 
@@ -34,14 +57,14 @@ export default function Services() {
                 </ul>
 
                 <ul className="mt-auto flex flex-wrap gap-2 pt-8" aria-label="Technologies">
-                  {s.stack.map((t) => (
-                    <li key={t} className="tag">
+                  {s.stack.map((t, index) => (
+                    <li key={t} className="tag service-tag" style={{ '--tag-index': index }}>
                       {t}
                     </li>
                   ))}
                 </ul>
               </div>
-            </TiltCard>
+            </motion.article>
           ))}
         </div>
       </div>

@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { animate, motion, useAnimationFrame, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import Icon from './Icon';
 import SectionHeading from './SectionHeading';
 import { stack } from '@/lib/content';
+import { entrance, revealVariants } from '@/lib/motion';
 
 const STEP = 360 / stack.length;
 
@@ -30,8 +31,6 @@ export default function TechStack() {
   const rotation = useMotionValue(0);
   const radius = useMotionValue(120);
   const stageRef = useRef(null);
-  const hovering = useRef(false);
-  const controlsFocused = useRef(false);
   const drag = useRef(null);
 
   useEffect(() => {
@@ -43,11 +42,6 @@ export default function TechStack() {
     observer.observe(stage);
     return () => observer.disconnect();
   }, [radius]);
-
-  useAnimationFrame((_, delta) => {
-    if (reduce || hovering.current || controlsFocused.current || drag.current) return;
-    rotation.set(rotation.get() - Math.min(delta, 50) * 0.01);
-  });
 
   const ringTransform = useTransform([rotation, radius], ([rot, r]) => `translateZ(${-r}px) rotateX(-7deg) rotateY(${rot}deg)`);
 
@@ -65,11 +59,11 @@ export default function TechStack() {
 
   const turn = (dir) => {
     const target = Math.round((rotation.get() + dir * STEP) / STEP) * STEP;
-    animate(rotation, target, reduce ? { duration: 0 } : { type: 'spring', stiffness: 120, damping: 20 });
+    animate(rotation, target, reduce ? { duration: 0 } : entrance);
   };
 
   return (
-    <section id="stack" aria-labelledby="stack-title" className="tech-section relative overflow-clip py-20 lg:py-28">
+    <section id="stack" tabIndex={-1} aria-labelledby="stack-title" className="tech-section relative overflow-clip py-20 lg:py-28">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgb(148_163_184/0.11)_1px,transparent_1px),linear-gradient(90deg,rgb(148_163_184/0.11)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]"
@@ -79,19 +73,20 @@ export default function TechStack() {
           Proven, well-supported technology chosen for each job. Drag the ring or use the arrows to explore it.
         </SectionHeading>
 
-        <div
+        <motion.div
           ref={stageRef}
+          data-motion-reveal
+          variants={revealVariants}
+          initial={reduce ? false : 'hidden'}
+          whileInView="visible"
+          viewport={{ once: true }}
           className="relative mx-auto h-[300px] max-w-4xl cursor-grab touch-pan-y select-none active:cursor-grabbing md:h-[340px]"
           style={{ perspective: 1100 }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
-          onPointerEnter={() => (hovering.current = true)}
-          onPointerLeave={() => {
-            hovering.current = false;
-            endDrag();
-          }}
+          onPointerLeave={endDrag}
         >
           <div aria-hidden="true" className="glass-dark pointer-events-none absolute inset-0 rounded-[26px]" />
           <div aria-hidden="true" className="absolute left-1/2 top-[62%] h-24 w-[70%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(8_145_178/0.16),transparent)] blur-xl" />
@@ -104,15 +99,9 @@ export default function TechStack() {
               <Badge key={item.name} item={item} index={i} rotation={rotation} radius={radius} />
             ))}
           </motion.ul>
-        </div>
+        </motion.div>
 
-        <div
-          className="mt-8 flex justify-center gap-3"
-          onFocus={() => (controlsFocused.current = true)}
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) controlsFocused.current = false;
-          }}
-        >
+        <div className="mt-8 flex justify-center gap-3">
           <button type="button" onClick={() => turn(1)} className="btn btn-ghost h-12 w-12 p-0" aria-label="Show previous tool">
             <Icon name="left" />
           </button>

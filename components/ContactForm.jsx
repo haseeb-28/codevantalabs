@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import Icon from './Icon';
+import { motion, useAnimationControls, useReducedMotion } from 'framer-motion';
 import { site } from '@/lib/site';
 import { EMPTY_INQUIRY, SERVICE_OPTIONS, validateInquiry } from '@/lib/contact';
+import { entrance, motionTokens } from '@/lib/motion';
 
 const ORDER = ['name', 'email', 'service', 'details'];
 
@@ -18,11 +19,20 @@ function FieldError({ k, errors }) {
 
 export default function ContactForm() {
   const formRef = useRef(null);
+  const reduce = useReducedMotion();
+  const submitMotion = useAnimationControls();
+  const [formHeight, setFormHeight] = useState(undefined);
   const [values, setValues] = useState(EMPTY_INQUIRY);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle · sending · sent · error
   const [sentTo, setSentTo] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+
+  const shake = () => {
+    if (reduce) return;
+    const distance = motionTokens.lift;
+    submitMotion.start({ x: [0, -distance, distance, 0], transition: { ...entrance, duration: motionTokens.errorDuration } });
+  };
 
   const update = (key) => (e) => {
     const value = e.target.value;
@@ -39,6 +49,7 @@ export default function ContactForm() {
 
     const first = ORDER.find((k) => found[k]);
     if (first) {
+      shake();
       const el = formRef.current?.elements.namedItem(first);
       (el && 'focus' in el ? el : el?.[0])?.focus();
       return;
@@ -47,6 +58,7 @@ export default function ContactForm() {
     // Bot trap check
     const honeypot = formRef.current?.elements.namedItem('company')?.value || '';
     if (honeypot) {
+      setFormHeight(formRef.current?.offsetHeight);
       setStatus('sent');
       return;
     }
@@ -71,15 +83,18 @@ export default function ContactForm() {
       });
 
       if (res.ok) {
+        setFormHeight(formRef.current?.offsetHeight);
         setSentTo(values.email.trim());
         setStatus('sent');
         setValues(EMPTY_INQUIRY);
       } else {
+        shake();
         const data = await res.json().catch(() => ({}));
         setErrorMessage(data.error || 'Something went wrong while sending your inquiry. Please try again.');
         setStatus('error');
       }
     } catch {
+      shake();
       setErrorMessage('Network error. Please check your internet connection and try again.');
       setStatus('error');
     }
@@ -87,9 +102,11 @@ export default function ContactForm() {
 
   if (status === 'sent') {
     return (
-      <div role="status" className="glass-dark flex h-full flex-col items-start justify-center rounded-[28px] p-8 sm:p-10">
+      <div role="status" className="glass-dark flex h-full flex-col items-start justify-center rounded-[28px] p-8 sm:p-10" style={{ minHeight: formHeight }}>
         <span className="grid h-12 w-12 place-items-center rounded-full bg-electric/10 text-cyan-200">
-          <Icon name="check" className="h-6 w-6" />
+          <svg aria-hidden="true" className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <motion.path d="m5 12.5 4.5 4.5L19 7.5" initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={entrance} />
+          </svg>
         </span>
         <h3 className="mt-6 font-display text-3xl font-semibold text-slate-100">Inquiry sent</h3>
         <p className="mt-3 max-w-md leading-relaxed text-slate-300">
@@ -115,14 +132,14 @@ export default function ContactForm() {
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate className="glass-dark glass-hover relative rounded-[28px] p-6 sm:p-9" aria-describedby="form-note form-privacy">
       <div className="grid gap-6 sm:grid-cols-2">
-        <div>
+        <div className="contact-field">
           <label htmlFor="f-name" className="mb-2 block text-sm font-medium text-slate-100">
             Full name
           </label>
           <input {...fieldProps('name')} type="text" autoComplete="name" />
           <FieldError k="name" errors={errors} />
         </div>
-        <div>
+        <div className="contact-field">
           <label htmlFor="f-email" className="mb-2 block text-sm font-medium text-slate-100">
             Email
           </label>
@@ -130,7 +147,7 @@ export default function ContactForm() {
           <FieldError k="email" errors={errors} />
         </div>
 
-        <div className="sm:col-span-2">
+        <div className="contact-field sm:col-span-2">
           <label htmlFor="f-service" className="mb-2 block text-sm font-medium text-slate-100">
             Service needed
           </label>
@@ -147,14 +164,14 @@ export default function ContactForm() {
           <FieldError k="service" errors={errors} />
         </div>
 
-        <div className="sm:col-span-2">
+        <div className="contact-field sm:col-span-2">
           <label htmlFor="f-organization" className="mb-2 block text-sm font-medium text-slate-100">
             Company <span className="font-normal text-slate-300">(optional)</span>
           </label>
           <input {...fieldProps('organization')} value={values.organization ?? ''} type="text" autoComplete="organization" />
         </div>
 
-        <div className="sm:col-span-2">
+        <div className="contact-field sm:col-span-2">
           <label htmlFor="f-details" className="mb-2 block text-sm font-medium text-slate-100">
             Project details
           </label>
@@ -175,9 +192,13 @@ export default function ContactForm() {
       </div>
 
       <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <button type="submit" className="btn btn-primary" disabled={status === 'sending'}>
-          {status === 'sending' ? 'Sending inquiry…' : 'Send inquiry'}
-        </button>
+        <motion.button type="submit" className="contact-submit btn btn-primary" animate={submitMotion} disabled={status === 'sending'} aria-busy={status === 'sending'}>
+          <span aria-hidden="true" className="contact-spinner" data-sending={status === 'sending'} />
+          <span className="contact-submit-label">
+            <span aria-hidden="true" className="invisible">Sending inquiry…</span>
+            <span>{status === 'sending' ? 'Sending inquiry…' : 'Send inquiry'}</span>
+          </span>
+        </motion.button>
         <p id="form-note" className="text-sm text-slate-300">
           You can also <a href={`mailto:${site.email}`} className="font-medium text-cyan-200 underline underline-offset-2">email us directly</a>.
         </p>
