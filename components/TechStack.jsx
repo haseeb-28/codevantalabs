@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
+import { animate, motion, useInView, useMotionValue, useTransform } from 'motion/react';
+import { usePrefersReducedMotion } from '@/lib/motion-preferences';
 import Icon from './Icon';
 import SectionHeading from './SectionHeading';
 import { stack } from '@/lib/content';
@@ -27,7 +28,7 @@ function Badge({ item, index, rotation, radius }) {
 }
 
 export default function TechStack() {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const rotation = useMotionValue(0);
   const radius = useMotionValue(120);
   const stageRef = useRef(null);

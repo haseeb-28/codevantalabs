@@ -1,12 +1,13 @@
 'use client';
 
 import { useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'motion/react';
+import { usePrefersReducedMotion } from '@/lib/motion-preferences';
 import { motionTokens } from '@/lib/motion';
 
 export default function AmbientOrb({ className }) {
   const layer = useRef(null);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const { scrollYProgress } = useScroll({ target: layer, offset: ['start end', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], [-motionTokens.distance, motionTokens.distance]);
 

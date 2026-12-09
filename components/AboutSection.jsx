@@ -1,6 +1,7 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'motion/react';
+import { usePrefersReducedMotion } from '@/lib/motion-preferences';
 import Icon from './Icon';
 import Process from './Process';
 import SectionHeading from './SectionHeading';
@@ -26,7 +27,7 @@ const accentVariants = {
 
 export default function AboutSection() {
   const { about } = homepage;
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   return (
     <section id="about" tabIndex={-1} aria-labelledby="about-title" className="tech-section py-20 lg:py-28">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:items-start lg:gap-20">

@@ -1,7 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'motion/react';
+import { usePrefersReducedMotion } from '@/lib/motion-preferences';
 import Icon from './Icon';
 import SectionHeading from './SectionHeading';
 import { homepage, projectGroups } from '@/lib/content';
@@ -27,12 +28,12 @@ export function ClientTrust() {
 
 export function WhyChooseUs() {
   const { pillars, reviews } = homepage.trust;
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   return (
     <section aria-labelledby="value-title" className="tech-section py-20 lg:py-28">
       <div className="mx-auto max-w-7xl overflow-x-clip px-5 pt-2 sm:px-8">
         <SectionHeading id="value-title" title="Why Choose Us" />
-        <ul className="expand-card-row grid gap-4 md:grid-cols-3 lg:flex">
+        <ul className="expand-card-row grid md:grid-cols-3 lg:flex">
           {pillars.map(({ icon, title, detail }, index) => (
             <motion.li
               key={title}
@@ -43,9 +44,9 @@ export function WhyChooseUs() {
               whileInView="visible"
               viewport={{ once: true }}
             >
-              <div className="why-card glass-dark relative h-full rounded-2xl p-6 sm:p-8">
+              <div className="why-card glass-dark relative h-full rounded-2xl">
                 <span className="why-ring" aria-hidden="true" />
-                <div data-card-content>
+                <div data-card-content className="p-6 sm:p-8">
                   <Icon name={icon} className="h-7 w-7 text-cyan-200" />
                   <h3 className="mt-5 font-display text-2xl font-semibold">{title}</h3>
                   <p className="mt-3 leading-relaxed text-slate-300">{detail}</p>

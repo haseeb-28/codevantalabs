@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValueEvent, useReducedMotion, useSpring } from 'framer-motion';
+import { motion, useMotionValueEvent, useSpring } from 'motion/react';
+import { usePrefersReducedMotion } from '@/lib/motion-preferences';
 import { useScrollProgress } from '@/lib/scroll';
 import SectionHeading from './SectionHeading';
 import { steps } from '@/lib/content';
@@ -11,7 +12,7 @@ export default function Process() {
   const listRef = useRef(null);
   const lastActive = useRef(-1);
   const [active, setActive] = useState(-1);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const scrollYProgress = useScrollProgress(listRef, 'top center', 'bottom center');
   const lineProgress = useSpring(scrollYProgress, { duration: settle.duration, bounce: 0 });
 

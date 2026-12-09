@@ -14,17 +14,17 @@ Homepage headings and card entrances use a shared one-time 20% viewport threshol
 | --- | --- | --- | --- | --- |
 | Anchor scrolling, `app/globals.css` | Follow a fragment link | Cheap | Smooth, with an offset equal to the sticky header height | Instant |
 | Header slide and fade, `Navbar.jsx` and `globals.css` | Initial render | Cheap | Runs once | Header appears immediately |
-| Header condensation and glass, `Navbar.jsx` and `globals.css` | Scroll past 80px | Medium | Same threshold, fixed layout height | Condensed state changes immediately |
+| Header glass and border, `Navbar.jsx` | Scroll from 40px to 96px | Medium | Same scroll range | Tint and border respond to scroll |
 | Active navigation underline, `Navbar.jsx` | Active homepage section changes | Cheap | Desktop navigation is replaced by the drawer | Indicator changes immediately |
 | Scroll-progress bar, `Navbar.jsx` | Scroll position | Cheap | Scales from left | Hidden |
 | Drawer entrance and link stagger, `Navbar.jsx` | Open mobile navigation | Medium | Slides down and reveals links in order | Opens immediately |
-| Hero title masks, description, and CTA stagger, `Hero.jsx` and `globals.css` | Initial render | Cheap | Runs once with content visible in server HTML | Final content appears immediately |
-| Hero button magnet, `Hero.jsx` | Move a mouse over a CTA | Cheap | Off for touch and widths below 768px | Off |
+| Hero title masks, description, and CTA stagger, `HeroSection.jsx` and `globals.css` | Initial render | Cheap | Runs once with content visible in server HTML | Final content appears immediately |
+| Hero button magnet, `MagneticButton.jsx` | Move a mouse over a CTA | Cheap | Off for touch and widths below 768px | Off |
 | Hero button sheen, `globals.css` | Hover a CTA with a mouse | Cheap | Off for touch and widths below 768px | Off |
-| Hero pointer glow, `Hero.jsx` | Move a mouse over the hero | Medium | Off for touch and widths below 768px | Off |
-| Hero copy rise and fade, background scale, `Hero.jsx` | Scroll past the hero | Medium | Off for touch and widths below 768px | Off |
-| Three-shot image reel, `Hero.jsx` and `globals.css` | Hero is in view | Medium | Runs while the hero is in view | Static opening image |
-| WebGL handoff, `Hero.jsx` and `Canvas3D.jsx` | WebGL scene becomes ready | Heavy setup, cheap opacity handoff | On-demand render when WebGL is supported | Static 2D fallback |
+| Hero pointer glow, `HeroSection.jsx` | Move a mouse over the hero | Medium | Off for touch and widths below 768px | Off |
+| Hero copy rise and fade, background scale, `HeroSection.jsx` | Scroll past the hero | Medium | Off for touch and widths below 768px | Off |
+| Three-shot image reel, `HeroSection.jsx` and `globals.css` | Hero is in view | Medium | Runs while the hero is in view | Static opening image |
+| WebGL handoff, `HeroSection.jsx` and `HeroCanvas3D.jsx` | WebGL scene becomes ready | Heavy setup, cheap opacity handoff | Renders while the hero is in view when WebGL is supported | Static 2D fallback |
 | Logo rotation, `Logo.jsx` and `globals.css` | Hover the logo | Cheap | Off for touch and widths below 768px | Off |
 
 ## Homepage sections

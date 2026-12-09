@@ -1,6 +1,7 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'motion/react';
+import { usePrefersReducedMotion } from '@/lib/motion-preferences';
 import Icon from './Icon';
 import SectionHeading from './SectionHeading';
 import { services } from '@/lib/content';
@@ -17,7 +18,7 @@ function moveSpotlight(event) {
 }
 
 export default function Services() {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   return (
     <section id="services" tabIndex={-1} aria-labelledby="services-title" className="tech-section py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -27,7 +28,7 @@ export default function Services() {
 
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-1">
           {serviceRows.map((row, rowIndex) => (
-            <div key={row[0].id} className="expand-card-row contents gap-5 lg:flex">
+            <div key={row[0].id} className="expand-card-row contents [--expand-card-gap:1.25rem] lg:flex">
               {row.map((s, slot) => (
                 <motion.article
                   key={s.id}

@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { motion, useAnimationControls, useReducedMotion } from 'framer-motion';
+import { motion, useAnimationControls } from 'motion/react';
+import { usePrefersReducedMotion } from '@/lib/motion-preferences';
 import { site } from '@/lib/site';
 import { EMPTY_INQUIRY, SERVICE_OPTIONS, validateInquiry } from '@/lib/contact';
 import { motionTokens, settle } from '@/lib/motion';
@@ -19,7 +20,7 @@ function FieldError({ k, errors }) {
 
 export default function ContactForm() {
   const formRef = useRef(null);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const submitMotion = useAnimationControls();
   const [formHeight, setFormHeight] = useState(undefined);
   const [values, setValues] = useState(EMPTY_INQUIRY);

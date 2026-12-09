@@ -4,10 +4,10 @@ import '@fontsource/chakra-petch/700.css';
 import '@fontsource-variable/sora';
 import localFont from 'next/font/local';
 import './globals.css';
-import Navbar, { TopContactBar } from '@/components/Navbar';
+import { TopContactBar } from '@/components/motion/Navbar';
 import Footer from '@/components/Footer';
 import SmoothScroll from '@/components/SmoothScroll';
-import MotionProvider from '@/components/MotionProvider';
+import MotionProvider from '@/components/motion/MotionProvider';
 import { motionCss } from '@/lib/motion';
 import { site } from '@/lib/site';
 
@@ -88,7 +88,6 @@ export default function RootLayout({ children }) {
         <SmoothScroll />
         <MotionProvider>
           <TopContactBar />
-          <Navbar />
           {children}
           <Footer />
         </MotionProvider>

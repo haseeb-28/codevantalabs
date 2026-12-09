@@ -49,20 +49,24 @@ Run `npm run lint` to check the application source with ESLint and Next.js Core 
 │   │       └── route.js
 │   ├── globals.css
 │   ├── icon.png
-│   ├── layout.jsx
-│   └── page.jsx
+│   ├── layout.js
+│   └── page.js
 ├── components/
 │   ├── AboutSection.jsx
 │   ├── AiHighlight.jsx
-│   ├── Canvas3D.jsx
 │   ├── Contact.jsx
 │   ├── ContactForm.jsx
-│   ├── FallbackBackground.jsx
 │   ├── Footer.jsx
-│   ├── Hero.jsx
+│   ├── hero/
+│   │   ├── HeroCanvas2D.jsx
+│   │   ├── HeroCanvas3D.jsx
+│   │   └── HeroSection.jsx
+│   ├── motion/
+│   │   ├── MagneticButton.jsx
+│   │   ├── MotionProvider.jsx
+│   │   └── Navbar.jsx
 │   ├── Icon.jsx
 │   ├── Logo.jsx
-│   ├── Navbar.jsx
 │   ├── Process.jsx
 │   ├── ProjectPreview.jsx
 │   ├── Projects.jsx
@@ -96,18 +100,18 @@ Run `npm run lint` to check the application source with ESLint and Next.js Core 
 
 | File | Role |
 | --- | --- |
-| `app/layout.jsx` | Sets the site's fonts, metadata, and theme colour. |
-| `app/page.jsx` | Orders the homepage sections. |
+| `app/layout.js` | Sets the site's fonts, metadata, and theme colour. |
+| `app/page.js` | Orders the homepage sections. |
 | `app/globals.css` | Defines Tailwind theme tokens and styles for buttons, fields, and panels. |
 | `app/icon.png` | Provides the favicon generated from the logo. |
 | `app/api/contact/route.js` | Handles optional server-side delivery through Resend. |
-| `components/Navbar.jsx` | Renders the contact bar, sticky navigation, and mobile menu. |
+| `components/motion/Navbar.jsx` | Renders the contact bar, sticky navigation, and mobile menu. |
 | `components/AboutSection.jsx` | Presents the company overview, capabilities, and delivery process. |
 | `components/AiHighlight.jsx` | Presents the AI, analytics, and application offerings. |
 | `components/TrustSections.jsx` | Renders the client strip, delivery pillars, review links, and testimonials. |
-| `components/Hero.jsx` | Renders the headline and calls to action and switches between the 3D scene and 2D fallback. |
-| `components/Canvas3D.jsx` | Renders the faceted emblem, particle floor, dust, and camera parallax. |
-| `components/FallbackBackground.jsx` | Draws the 2D particle grid and floating logo. |
+| `components/hero/HeroSection.jsx` | Renders the headline and calls to action and switches between the 3D scene and 2D fallback. |
+| `components/hero/HeroCanvas3D.jsx` | Renders a pointer-reactive wireframe icosahedron and particle field. |
+| `components/hero/HeroCanvas2D.jsx` | Draws the matching constellation in 2D, with a static frame for reduced motion. |
 | `components/Services.jsx` | Displays service cards in a responsive grid. |
 | `components/Projects.jsx` | Renders category and technology filters, the “Show all” control, and case-study dialogs. |
 | `components/ProjectPreview.jsx` | Draws illustrated browser, phone, and desktop mockups. |

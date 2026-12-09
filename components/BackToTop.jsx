@@ -1,14 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion';
+import { useMotionValueEvent, useScroll } from 'motion/react';
+import { usePrefersReducedMotion } from '@/lib/motion-preferences';
 import { scrollToTop } from '@/lib/scroll';
 import Icon from './Icon';
 import { motionTokens } from '@/lib/motion';
 
 export default function BackToTop() {
   const [visible, setVisible] = useState(false);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, 'change', (position) => setVisible(position > motionTokens.backToTopThreshold));
 

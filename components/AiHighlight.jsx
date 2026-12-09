@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'motion/react';
+import { usePrefersReducedMotion } from '@/lib/motion-preferences';
 import Icon from './Icon';
 import AmbientOrb from './AmbientOrb';
 import SectionHeading from './SectionHeading';
@@ -24,7 +25,7 @@ const selectedPulses = [4, 9, 18, 27];
 
 export default function AiHighlight() {
   const { ai } = homepage;
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const network = useRef(null);
   const [networkVisible, setNetworkVisible] = useState(false);
 
@@ -52,12 +53,12 @@ export default function AiHighlight() {
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading id="ai-title" title={ai.title} eyebrow="AI & machine learning" stacked />
         <p className="mt-5 max-w-xl leading-relaxed text-slate-300">{ai.description}</p>
-        <ul className="expand-card-row mt-10 grid gap-4 md:grid-cols-3 lg:flex">
+        <ul className="expand-card-row mt-10 grid md:grid-cols-3 lg:flex">
           {ai.offerings.map(({ icon, title, detail }, index) => (
-            <motion.li key={title} className="glass-dark glass-hover rounded-2xl p-6 sm:p-8" data-motion-reveal
+            <motion.li key={title} className="glass-dark glass-hover rounded-2xl" data-motion-reveal
               variants={revealVariants} custom={{ delay: cardStagger(index) }}
               initial={reduce ? false : 'hidden'} whileInView="visible" viewport={revealViewport}>
-              <div data-card-content>
+              <div data-card-content className="p-6 sm:p-8">
                 <motion.span className="inline-flex" data-motion-reveal variants={scaleRevealVariants} custom={{ delay: cardStagger(index) + motionTokens.stagger }}>
                   <Icon name={icon} className="h-8 w-8 text-cyan-300" />
                 </motion.span>

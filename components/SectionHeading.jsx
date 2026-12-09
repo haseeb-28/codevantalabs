@@ -1,6 +1,7 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'motion/react';
+import { usePrefersReducedMotion } from '@/lib/motion-preferences';
 import { entrance, fadeVariants, motionTokens, revealVariants, revealViewport } from '@/lib/motion';
 
 const lineVariants = {
@@ -9,7 +10,7 @@ const lineVariants = {
 };
 
 export default function SectionHeading({ id, title, children, eyebrow, as: Heading = 'h2', stacked = false, compact = false }) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const headingDelay = eyebrow ? motionTokens.stagger : 0;
   return (
     <motion.div

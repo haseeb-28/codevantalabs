@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { LayoutGroup, motion, useReducedMotion } from 'framer-motion';
-import { useScrollProgress } from '@/lib/scroll';
-import Logo from './Logo';
-import Icon from './Icon';
+import { LayoutGroup, motion, useScroll, useTransform } from 'motion/react';
+import { usePrefersReducedMotion } from '@/lib/motion-preferences';
+import * as m from 'motion/react-m';
+import Logo from '@/components/Logo';
+import Icon from '@/components/Icon';
 import { site } from '@/lib/site';
 import { revealVariants, staggerVariants, settle, tapScale } from '@/lib/motion';
 
@@ -53,18 +54,17 @@ export default function Navbar() {
   const [active, setActive] = useState('');
   const activeRef = useRef('');
   const toggleRef = useRef(null);
-  const headerRef = useRef(null);
-  const reduce = useReducedMotion();
-  const scrollYProgress = useScrollProgress(null, 0, 'max');
+  const reduce = usePrefersReducedMotion();
+  const { scrollY, scrollYProgress } = useScroll();
+  const blur = useTransform(scrollY, [40, 96], ['blur(0px)', 'blur(16px)']);
+  const borderColor = useTransform(scrollY, [40, 96], ['rgba(165, 216, 255, 0)', 'rgba(165, 216, 255, 0.26)']);
+  const tint = useTransform(scrollY, [40, 96], ['rgba(5, 10, 24, 0)', 'rgba(5, 10, 24, 0.36)']);
 
   // Keep the active-section highlight in sync with scrolling.
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
-      const header = headerRef.current;
-      const condensed = String(window.scrollY >= 80);
-      if (header && header.dataset.condensed !== condensed) header.dataset.condensed = condensed;
       if (!isHome) return;
       const section = currentSection();
       if (section !== activeRef.current) {
@@ -113,8 +113,10 @@ export default function Navbar() {
 
   return (
     <>
-      <motion.div aria-hidden="true" className="nav-progress pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-linear-to-r from-electric to-royal motion-reduce:hidden" style={{ scaleX: scrollYProgress }} />
-      <header ref={headerRef} className="home-nav tech-section sticky top-0 z-50 shrink-0" data-section={isHome ? active || 'hero' : undefined}>
+      <m.div aria-hidden="true" className="nav-progress pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-linear-to-r from-electric to-royal motion-reduce:hidden" style={{ scaleX: scrollYProgress }} />
+      <header className="home-nav tech-section sticky top-0 z-50 shrink-0" data-section={isHome ? active || 'hero' : undefined}>
+        <m.div aria-hidden="true" className="pointer-events-none absolute inset-0 border-b border-transparent"
+          style={{ backdropFilter: reduce ? 'none' : blur, borderColor, backgroundColor: tint }} />
         <nav className="nav-inner relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-8" aria-label="Main">
           <Logo href={`${homePrefix}#top`} dark />
   

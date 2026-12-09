@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { AnimatePresence, LayoutGroup, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from 'framer-motion';
+import { AnimatePresence, LayoutGroup, motion, useInView, useMotionValue, useMotionValueEvent, useTransform } from 'motion/react';
+import { usePrefersReducedMotion } from '@/lib/motion-preferences';
 import { useScrollProgress } from '@/lib/scroll';
 import Icon from './Icon';
 import SectionHeading from './SectionHeading';
@@ -120,7 +121,7 @@ function PreviewMotion({ target, y }) {
 }
 
 function ProjectCard({ project: p, index, tech, highlighted, parallax, onHighlight, onTech, onOpen, ref }) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const previewRef = useRef(null);
   const nearViewport = useInView(previewRef, { margin: '120px' });
   const previewY = useMotionValue(0);
@@ -286,7 +287,7 @@ function CaseStudyDialog({ project, onClose }) {
 /* ------------------------------------------------------------------ */
 
 export default function Projects() {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const parallax = useSyncExternalStore(subscribeDesktop, desktopSnapshot, serverSnapshot);
   const [hoveredTech, setHoveredTech] = useState(null);
   const [group, setGroup] = useState('all');
