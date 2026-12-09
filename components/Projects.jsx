@@ -243,7 +243,7 @@ export default function Projects() {
   const openProject = projects.find((p) => p.id === openId) || null;
 
   return (
-    <section id="projects" aria-labelledby="projects-title" className="tech-section border-t border-white/10 py-20 lg:py-28">
+    <section id="projects" aria-labelledby="projects-title" className="tech-section py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading id="projects-title" title="Projects">
           Products we have shipped, work for clients, and concept builds that show what each of our practices can deliver.

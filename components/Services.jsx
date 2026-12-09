@@ -5,7 +5,7 @@ import { services } from '@/lib/content';
 
 export default function Services() {
   return (
-    <section id="services" aria-labelledby="services-title" className="tech-section border-t border-white/10 py-20 lg:py-28">
+    <section id="services" aria-labelledby="services-title" className="tech-section py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading id="services-title" title="Software development and digital marketing">
           From web and mobile development to paid ads and SEO, choose the services your project needs.

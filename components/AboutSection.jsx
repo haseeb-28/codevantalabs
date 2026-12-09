@@ -6,7 +6,7 @@ import { site } from '@/lib/site';
 export default function AboutSection() {
   const { about } = homepage;
   return (
-    <section id="about" aria-labelledby="about-title" className="tech-section border-t border-white/10 py-20 lg:py-28">
+    <section id="about" aria-labelledby="about-title" className="tech-section py-20 lg:py-28">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:items-start lg:gap-20">
         <div>
           <p className="section-label">About {site.name}</p>

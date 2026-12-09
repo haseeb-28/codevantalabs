@@ -4,7 +4,7 @@ import { site } from '@/lib/site';
 
 export default function Contact() {
   return (
-    <section id="contact" aria-labelledby="contact-title" className="tech-section relative overflow-clip border-t border-white/10 py-20 lg:py-28">
+    <section id="contact" aria-labelledby="contact-title" className="tech-section relative overflow-clip py-20 lg:py-28">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-40 top-10 h-[520px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgb(37_99_235/0.12),transparent)]"

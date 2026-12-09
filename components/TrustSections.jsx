@@ -6,7 +6,7 @@ import { homepage, projectGroups } from '@/lib/content';
 export function ClientTrust() {
   const { partners } = homepage.trust;
   return (
-    <section aria-labelledby="client-trust-title" className="tech-section border-y border-white/10 py-8">
+    <section aria-labelledby="client-trust-title" className="tech-section py-8">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <h2 id="client-trust-title" className="section-label text-center">
           {partners.length ? 'Companies That Trust Us' : 'Selected project disciplines'}
@@ -26,7 +26,7 @@ export function ClientTrust() {
 export function WhyChooseUs() {
   const { pillars, reviews } = homepage.trust;
   return (
-    <section aria-labelledby="value-title" className="tech-section border-t border-white/10 py-20 lg:py-28">
+    <section aria-labelledby="value-title" className="tech-section py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading id="value-title" title="Why Choose Us" />
         <ul className="grid gap-4 md:grid-cols-3">
@@ -51,7 +51,7 @@ export function WhyChooseUs() {
 export function Testimonials() {
   const { testimonials } = homepage.trust;
   return (
-    <section aria-labelledby="feedback-title" className="tech-section border-t border-white/10 py-20 lg:py-24">
+    <section aria-labelledby="feedback-title" className="tech-section py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading id="feedback-title" title={testimonials.length ? 'Client feedback' : 'Explore the work'} />
         {testimonials.length ? (

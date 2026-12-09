@@ -13,7 +13,7 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="tech-section border-t border-white/12 px-5 py-8 sm:px-8 sm:py-12">
+    <footer className="tech-section px-5 py-8 sm:px-8 sm:py-12">
       <div className="glass-dark mx-auto max-w-[76rem] rounded-[2rem] px-5 sm:px-8 lg:px-10">
         <div className="grid gap-9 py-9 sm:grid-cols-2 lg:grid-cols-[1.25fr_0.85fr_1fr] lg:gap-12 lg:py-12">
           <div className="min-w-0 sm:col-span-2 lg:col-span-1">

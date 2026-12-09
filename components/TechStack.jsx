@@ -69,7 +69,7 @@ export default function TechStack() {
   };
 
   return (
-    <section id="stack" aria-labelledby="stack-title" className="tech-section relative overflow-clip border-y border-white/10 py-20 lg:py-28">
+    <section id="stack" aria-labelledby="stack-title" className="tech-section relative overflow-clip py-20 lg:py-28">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgb(148_163_184/0.11)_1px,transparent_1px),linear-gradient(90deg,rgb(148_163_184/0.11)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]"

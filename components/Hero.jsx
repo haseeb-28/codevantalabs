@@ -98,7 +98,7 @@ export default function Hero({ metrics }) {
           </div>
         </div>
       </div>
-      <div className="metric-band border-y border-white/10">
+      <div className="metric-band">
         <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-5 py-4 sm:grid-cols-4 sm:px-8 sm:py-5">
           {metrics.map(({ value, label }) => (
             <div key={label} className="glass-dark glass-hover rounded-xl px-3 py-4 sm:px-5">
