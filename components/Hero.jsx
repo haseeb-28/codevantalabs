@@ -1,6 +1,6 @@
 'use client';
 
-import { Component, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Component, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
@@ -10,7 +10,7 @@ import Icon from './Icon';
 import { hasWebGL } from '@/lib/webgl';
 import { homepage } from '@/lib/content';
 import { site } from '@/lib/site';
-import { desktopMotionQuery, motionTokens, tapScale } from '@/lib/motion';
+import { desktopMotionQuery, motionTokens, revealVariants, tapScale } from '@/lib/motion';
 
 const Canvas3D = dynamic(() => import('./Canvas3D'), { ssr: false, loading: () => null });
 const readDesktop = () => window.matchMedia(desktopMotionQuery).matches;
@@ -80,6 +80,8 @@ export default function Hero() {
   const { hero } = homepage;
   const sceneRef = useRef(null);
   const [mode, setMode] = useState('fallback');
+  const showFallback = useCallback(() => setMode('fallback'), []);
+  const showScene = useCallback(() => setMode('ready'), []);
   const [inView, setInView] = useState(true);
   const scrollYProgress = useScrollProgress(sceneRef, 'top top', 'bottom top');
   const contentY = useTransform(scrollYProgress, [0, 1], [0, -motionTokens.heroScrollDistance]);
@@ -111,6 +113,13 @@ export default function Hero() {
   const moving = inView && !reduce;
   const fade = 'hero-layer absolute inset-0';
   const titleLines = hero.title.split(/(?<=,)\s+/);
+  const enter = (index) => ({
+    'data-hero-enter': '',
+    variants: revealVariants,
+    initial: reduce ? false : 'present',
+    animate: 'visible',
+    custom: { delay: index * motionTokens.stagger },
+  });
 
   return (
     <section id="top" tabIndex={-1} aria-labelledby="hero-title" className="tech-section">
@@ -145,8 +154,8 @@ export default function Hero() {
         </div>
         {use3D && (
           <div className={`hero-effects ${fade}${ready ? ' opacity-100' : ' opacity-0'}`} aria-hidden="true">
-            <SceneBoundary onError={() => setMode('fallback')}>
-              <Canvas3D active={false} onReady={() => setMode('ready')} />
+            <SceneBoundary onError={showFallback}>
+              <Canvas3D active={false} onReady={showScene} onContextLost={showFallback} />
             </SceneBoundary>
           </div>
         )}
@@ -162,18 +171,18 @@ export default function Hero() {
           <h1 id="hero-title" className="feature-title mx-auto mt-5 max-w-[52rem]">
             {titleLines.map((line, index) => (
               <span className="hero-line-mask" key={line}>
-                <span className="hero-enter hero-line" style={{ '--enter-index': index }}>{line}{index < titleLines.length - 1 ? ' ' : ''}</span>
+                <motion.span className="hero-line" {...enter(index)}>{line}{index < titleLines.length - 1 ? ' ' : ''}</motion.span>
               </span>
             ))}
           </h1>
-          <p className="hero-enter mx-auto mt-6 max-w-xl leading-relaxed text-slate-200 md:text-lg" style={{ '--enter-index': titleLines.length }}>{hero.description}</p>
+          <motion.p className="mx-auto mt-6 max-w-xl leading-relaxed text-slate-200 md:text-lg" {...enter(titleLines.length)}>{hero.description}</motion.p>
           <div className="hero-actions mx-auto mt-8 flex max-w-xs flex-wrap justify-center gap-3 sm:max-w-none">
-            <span className="hero-enter max-sm:w-full" style={{ '--enter-index': titleLines.length + 1 }}>
+            <motion.span className="max-sm:w-full" {...enter(titleLines.length + 1)}>
               <HeroButton enabled={effects} href={hero.primary.href} className="btn btn-feature btn-bright">{hero.primary.label}<Icon name="arrowRight" /></HeroButton>
-            </span>
-            <span className="hero-enter max-sm:w-full" style={{ '--enter-index': titleLines.length + 2 }}>
+            </motion.span>
+            <motion.span className="max-sm:w-full" {...enter(titleLines.length + 2)}>
               <HeroButton enabled={effects} href={site.quote.href} className="btn btn-feature btn-ghost">{site.quote.label}</HeroButton>
-            </span>
+            </motion.span>
           </div>
         </motion.div>
       </div>

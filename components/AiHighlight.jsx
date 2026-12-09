@@ -52,16 +52,18 @@ export default function AiHighlight() {
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading id="ai-title" title={ai.title} eyebrow="AI & machine learning" stacked />
         <p className="mt-5 max-w-xl leading-relaxed text-slate-300">{ai.description}</p>
-        <ul className="mt-10 grid gap-4 md:grid-cols-3">
+        <ul className="expand-card-row mt-10 grid gap-4 md:grid-cols-3 lg:flex">
           {ai.offerings.map(({ icon, title, detail }, index) => (
             <motion.li key={title} className="glass-dark glass-hover rounded-2xl p-6 sm:p-8" data-motion-reveal
               variants={revealVariants} custom={{ delay: cardStagger(index) }}
               initial={reduce ? false : 'hidden'} whileInView="visible" viewport={revealViewport}>
-              <motion.span className="inline-flex" data-motion-reveal variants={scaleRevealVariants} custom={{ delay: cardStagger(index) + motionTokens.stagger }}>
-                <Icon name={icon} className="h-8 w-8 text-cyan-300" />
-              </motion.span>
-              <h3 className="mt-6 font-display text-2xl font-semibold">{title}</h3>
-              <p className="mt-3 leading-relaxed text-slate-300">{detail}</p>
+              <div data-card-content>
+                <motion.span className="inline-flex" data-motion-reveal variants={scaleRevealVariants} custom={{ delay: cardStagger(index) + motionTokens.stagger }}>
+                  <Icon name={icon} className="h-8 w-8 text-cyan-300" />
+                </motion.span>
+                <h3 className="mt-6 font-display text-2xl font-semibold">{title}</h3>
+                <p className="mt-3 leading-relaxed text-slate-300">{detail}</p>
+              </div>
             </motion.li>
           ))}
         </ul>

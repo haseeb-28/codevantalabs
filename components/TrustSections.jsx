@@ -32,7 +32,7 @@ export function WhyChooseUs() {
     <section aria-labelledby="value-title" className="tech-section py-20 lg:py-28">
       <div className="mx-auto max-w-7xl overflow-x-clip px-5 pt-2 sm:px-8">
         <SectionHeading id="value-title" title="Why Choose Us" />
-        <ul className="grid gap-4 md:grid-cols-3">
+        <ul className="expand-card-row grid gap-4 md:grid-cols-3 lg:flex">
           {pillars.map(({ icon, title, detail }, index) => (
             <motion.li
               key={title}
@@ -45,9 +45,11 @@ export function WhyChooseUs() {
             >
               <div className="why-card glass-dark relative h-full rounded-2xl p-6 sm:p-8">
                 <span className="why-ring" aria-hidden="true" />
-                <Icon name={icon} className="h-7 w-7 text-cyan-200" />
-                <h3 className="mt-5 font-display text-2xl font-semibold">{title}</h3>
-                <p className="mt-3 leading-relaxed text-slate-300">{detail}</p>
+                <div data-card-content>
+                  <Icon name={icon} className="h-7 w-7 text-cyan-200" />
+                  <h3 className="mt-5 font-display text-2xl font-semibold">{title}</h3>
+                  <p className="mt-3 leading-relaxed text-slate-300">{detail}</p>
+                </div>
               </div>
             </motion.li>
           ))}

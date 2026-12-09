@@ -415,7 +415,30 @@ function Rig() {
 /* Canvas                                                              */
 /* ------------------------------------------------------------------ */
 
-export default function Canvas3D({ active = true, onReady }) {
+function SceneLifecycle({ onReady, onContextLost }) {
+  const gl = useThree((state) => state.gl);
+
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const frame = requestAnimationFrame(() => {
+      if (gl.getContext().isContextLost()) onContextLost();
+      else onReady();
+    });
+    const handleContextLost = () => {
+      cancelAnimationFrame(frame);
+      onContextLost();
+    };
+    canvas.addEventListener('webglcontextlost', handleContextLost);
+    return () => {
+      cancelAnimationFrame(frame);
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
+    };
+  }, [gl, onReady, onContextLost]);
+
+  return null;
+}
+
+export default function Canvas3D({ active = true, onReady, onContextLost }) {
   // The canvas mounts only in the browser, so size its first frame for the device.
   const [lite] = useState(() => window.innerWidth < 768 || (navigator.hardwareConcurrency || 8) <= 4);
   const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2));
@@ -436,11 +459,9 @@ export default function Canvas3D({ active = true, onReady }) {
       frameloop={active ? 'always' : 'demand'}
       camera={{ position: [0, 0.35, 7.5], fov: 40, near: 0.1, far: 60 }}
       gl={{ antialias: !lite, alpha: true, powerPreference: 'high-performance' }}
-      onCreated={({ gl }) => {
-        gl.setClearColor(0x000000, 0);
-        requestAnimationFrame(() => onReady?.());
-      }}
+      onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
     >
+      <SceneLifecycle onReady={onReady} onContextLost={onContextLost} />
       <PerformanceMonitor onDecline={() => setDpr(1)} />
       <fog attach="fog" args={['#081026', 10, 26]} />
       <ambientLight intensity={0.55} />
