@@ -1,0 +1,75 @@
+import Image from 'next/image';
+import Icon from './Icon';
+import SectionHeading from './SectionHeading';
+import { homepage, projectGroups } from '@/lib/content';
+
+export function ClientTrust() {
+  const { partners } = homepage.trust;
+  return (
+    <section aria-labelledby="client-trust-title" className="ambient-light border-b border-line bg-canvas py-8">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <h2 id="client-trust-title" className="section-label text-center">
+          {partners.length ? 'Companies That Trust Us' : 'Selected project disciplines'}
+        </h2>
+        <ul className="glass-light mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 rounded-2xl px-5 py-4 text-center text-sm font-semibold text-steel">
+          {partners.length ? partners.map(({ name, logo }) => (
+            <li key={name}>
+              {logo ? <Image src={logo} alt={name} width={144} height={48} className="h-12 w-36 object-contain" /> : name}
+            </li>
+          )) : projectGroups.map(({ id, label }) => <li key={id}>{label}</li>)}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export function WhyChooseUs() {
+  const { pillars, reviews } = homepage.trust;
+  return (
+    <section aria-labelledby="value-title" className="ambient-light bg-white py-20 lg:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <SectionHeading id="value-title" title="Why Choose Us" />
+        <ul className="grid gap-4 md:grid-cols-3">
+          {pillars.map(({ icon, title, detail }) => (
+            <li key={title} className="glass-light glass-hover rounded-2xl p-6 sm:p-8">
+              <Icon name={icon} className="h-7 w-7 text-accent" />
+              <h3 className="mt-5 font-display text-2xl font-semibold">{title}</h3>
+              <p className="mt-3 leading-relaxed text-steel">{detail}</p>
+            </li>
+          ))}
+        </ul>
+        {reviews.length > 0 && (
+          <ul aria-label="Independent reviews" className="mt-8 flex flex-wrap gap-3">
+            {reviews.map(({ label, href }) => <li key={href}><a className="btn btn-ghost" href={href}>{label}</a></li>)}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function Testimonials() {
+  const { testimonials } = homepage.trust;
+  return (
+    <section aria-labelledby="feedback-title" className="ambient-light bg-white py-20 lg:py-24">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <SectionHeading id="feedback-title" title={testimonials.length ? 'Client feedback' : 'Explore the work'} />
+        {testimonials.length ? (
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {testimonials.map(({ quote, name, role, company }) => (
+              <figure key={quote} className="glass-light rounded-2xl p-6 sm:p-8">
+                <blockquote className="leading-relaxed">{quote}</blockquote>
+                <figcaption className="mt-5 text-sm text-steel">
+                  <span className="font-semibold text-ink">{name}</span>
+                  {(role || company) && <span className="block">{[role, company].filter(Boolean).join(', ')}</span>}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        ) : (
+          <a href="#projects" className="link-arrow">Read the case studies <Icon name="arrowRight" /></a>
+        )}
+      </div>
+    </section>
+  );
+}
