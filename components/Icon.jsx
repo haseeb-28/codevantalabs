@@ -67,6 +67,9 @@ const PATHS = {
       <circle cx="17.3" cy="6.8" r="1" fill="currentColor" stroke="none" />
     </>
   ),
+  facebook: (
+    <path fill="currentColor" stroke="none" d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.3.2 2.3.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12Z" />
+  ),
   tiktok: (
     <path fill="currentColor" stroke="none" d="M14.1 2h3.1a5.2 5.2 0 0 0 4.4 4.5v3.1a8.3 8.3 0 0 1-4.4-1.5v7.1a6 6 0 1 1-6-6c.3 0 .6 0 .9.1v3.2a2.9 2.9 0 1 0 2 2.7V2Z" />
   ),

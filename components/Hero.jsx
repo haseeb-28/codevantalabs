@@ -28,7 +28,7 @@ class SceneBoundary extends Component {
   }
 }
 
-export default function Hero({ metrics }) {
+export default function Hero() {
   const reduce = useReducedMotion();
   const { hero } = homepage;
   const sceneRef = useRef(null);
@@ -97,16 +97,6 @@ export default function Hero({ metrics }) {
             <a href={site.quote.href} className="btn btn-feature btn-ghost">{site.quote.label}</a>
           </div>
         </div>
-      </div>
-      <div className="metric-band">
-        <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-5 py-4 sm:grid-cols-4 sm:px-8 sm:py-5">
-          {metrics.map(({ value, label }) => (
-            <div key={label} className="glass-dark glass-hover rounded-xl px-3 py-4 sm:px-5">
-              <dt className="text-sm text-slate-300">{label}</dt>
-              <dd className="mt-1 font-display text-3xl font-semibold text-cyan-300">{value}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRef, useState } from 'react';
 import Icon from './Icon';
 import { site } from '@/lib/site';
@@ -65,6 +66,7 @@ export default function ContactForm() {
           email: values.email,
           service: values.service,
           message: values.details,
+          ...(values.organization?.trim() ? { company: values.organization.trim() } : {}),
         }),
       });
 
@@ -111,7 +113,7 @@ export default function ContactForm() {
   });
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="glass-dark glass-hover relative rounded-[28px] p-6 sm:p-9" aria-describedby="form-note">
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="glass-dark glass-hover relative rounded-[28px] p-6 sm:p-9" aria-describedby="form-note form-privacy">
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <label htmlFor="f-name" className="mb-2 block text-sm font-medium text-slate-100">
@@ -143,6 +145,13 @@ export default function ContactForm() {
             ))}
           </select>
           <FieldError k="service" errors={errors} />
+        </div>
+
+        <div className="sm:col-span-2">
+          <label htmlFor="f-organization" className="mb-2 block text-sm font-medium text-slate-100">
+            Company <span className="font-normal text-slate-300">(optional)</span>
+          </label>
+          <input {...fieldProps('organization')} value={values.organization ?? ''} type="text" autoComplete="organization" />
         </div>
 
         <div className="sm:col-span-2">
@@ -179,6 +188,10 @@ export default function ContactForm() {
           {errorMessage}
         </p>
       )}
+      <p id="form-privacy" className="mt-4 text-xs leading-relaxed text-slate-300">
+        By sending this you agree to our{' '}
+        <Link href="/privacy" className="font-medium text-cyan-200 underline underline-offset-2">Privacy Policy</Link>.
+      </p>
     </form>
   );
 }

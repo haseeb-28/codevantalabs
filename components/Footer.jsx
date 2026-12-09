@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import Icon from './Icon';
 import Logo from './Logo';
 import { site } from '@/lib/site';
@@ -50,7 +51,10 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-white/12 py-5">
-          <p className="text-xs leading-relaxed text-slate-300">© {year} {site.name}. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <p className="text-xs leading-relaxed text-slate-300">© {year} {site.name}. All rights reserved.</p>
+            <Link href="/privacy" className="text-xs text-slate-300 underline underline-offset-4 hover:text-cyan-200">Privacy Policy</Link>
+          </div>
           <nav aria-label="Social media">
             <ul className="flex flex-wrap gap-2.5">
               {site.socials.map(({ href, label, icon }) => (
