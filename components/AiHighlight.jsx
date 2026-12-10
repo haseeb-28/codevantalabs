@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { usePrefersReducedMotion } from '@/lib/motion-preferences';
 import Icon from './Icon';
-import AmbientOrb from './AmbientOrb';
 import SectionHeading from './SectionHeading';
 import { homepage } from '@/lib/content';
 import { site } from '@/lib/site';
@@ -38,7 +37,6 @@ export default function AiHighlight() {
 
   return (
     <section id="ai" tabIndex={-1} aria-labelledby="ai-title" className="tech-section relative isolate overflow-clip py-20 lg:py-28">
-      <AmbientOrb className="right-0 top-0 h-80 w-full max-w-xl bg-[radial-gradient(closest-side,rgb(6_182_212/0.09),transparent)]" />
       <svg ref={network} aria-hidden="true" focusable="false" className="ai-network pointer-events-none absolute right-0 top-4 w-full max-w-3xl" viewBox="0 0 600 370" data-running={networkVisible && !reduce}>
         <g className="ai-network-edges">
           {edges.map(([a, b]) => <line key={`${a}-${b}`} x1={nodes[a][0]} y1={nodes[a][1]} x2={nodes[b][0]} y2={nodes[b][1]} />)}

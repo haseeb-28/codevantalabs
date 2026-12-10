@@ -3,14 +3,13 @@
 import { Component, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { useMotionValue, useSpring, useTransform } from 'motion/react';
+import { useTransform } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useScrollProgress } from '@/lib/scroll';
 import HeroCanvas2D from './HeroCanvas2D';
 import Icon from '@/components/Icon';
-import MagneticButton from '@/components/motion/MagneticButton';
 import { hasWebGL } from '@/lib/webgl';
-import { homepage } from '@/lib/content';
+import { homepage, projectGroups, projects, services } from '@/lib/content';
 import { site } from '@/lib/site';
 import { desktopMotionQuery, motionTokens, revealVariants } from '@/lib/motion';
 import { prefersReducedMotion, usePrefersReducedMotion } from '@/lib/motion-preferences';
@@ -18,7 +17,12 @@ import { prefersReducedMotion, usePrefersReducedMotion } from '@/lib/motion-pref
 const HeroCanvas3D = dynamic(() => import('./HeroCanvas3D'), { ssr: false });
 const readDesktop = () => window.matchMedia(desktopMotionQuery).matches;
 const readServerPreference = () => false;
-const followSpring = { duration: motionTokens.duration, bounce: 0 };
+
+const proofPoints = [
+  { label: 'Projects', count: projects.length },
+  { label: 'Services', count: services.length },
+  { label: 'Disciplines', count: projectGroups.length },
+];
 
 function subscribeDesktop(callback) {
   const media = window.matchMedia(desktopMotionQuery);
@@ -57,10 +61,6 @@ export default function HeroSection() {
   const contentY = useTransform(scrollYProgress, [0, 1], [0, -motionTokens.heroScrollDistance]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
   const reelScale = useTransform(scrollYProgress, [0, 1], [1, motionTokens.heroScrollScale]);
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const glowX = useSpring(pointerX, followSpring);
-  const glowY = useSpring(pointerY, followSpring);
 
   useEffect(() => {
     // Give the initial 2D scene a frame before probing WebGL.
@@ -104,16 +104,10 @@ export default function HeroSection() {
           const dy = event.clientY - bounds.top - bounds.height / 2;
           scenePointer.current.x = dx / (bounds.width / 2);
           scenePointer.current.y = dy / (bounds.height / 2);
-          if (effects) {
-            pointerX.set(dx);
-            pointerY.set(dy);
-          }
         }}
         onPointerLeave={() => {
           scenePointer.current.x = 0;
           scenePointer.current.y = 0;
-          pointerX.set(0);
-          pointerY.set(0);
         }}
       >
         <m.div className="hero-reel absolute inset-0" aria-hidden="true" style={effects ? { scale: reelScale } : undefined}>
@@ -140,14 +134,7 @@ export default function HeroSection() {
           </div>
         )}
         <div aria-hidden="true" className="hero-scrim pointer-events-none absolute inset-0" />
-        {effects && <m.div aria-hidden="true" className="hero-pointer-glow" style={{ x: glowX, y: glowY }} />}
         <m.div className="hero-copy relative z-10 mx-auto w-full max-w-5xl px-5 py-12 text-center sm:px-8 md:py-20" style={effects ? { y: contentY, opacity: contentOpacity } : undefined}>
-          <a href={hero.portfolioLink.href} className="hero-float glass-dark glass-hover mx-auto inline-flex min-h-12 items-center gap-3 rounded-full px-4 text-sm font-medium text-white">
-            <span className="hero-float-icon grid h-7 w-7 place-items-center rounded-full"><Icon name="code" className="h-4 w-4" /></span>
-            {hero.portfolioLink.label}
-            <Icon name="arrowRight" className="h-4 w-4 text-cyan-200" />
-          </a>
-          <p className="section-label mt-7">{hero.label}</p>
           <h1 id="hero-title" className="feature-title mx-auto mt-5 max-w-[52rem]">
             {titleLines.map((line, index) => (
               <span className="hero-line-mask" key={line}>
@@ -156,14 +143,22 @@ export default function HeroSection() {
             ))}
           </h1>
           <m.p className="mx-auto mt-6 max-w-xl leading-relaxed text-slate-200 md:text-lg" {...enter(titleLines.length)}>{hero.description}</m.p>
-          <div className="hero-actions mx-auto mt-8 flex max-w-xs flex-wrap justify-center gap-3 sm:max-w-none">
+          <div className="hero-actions mx-auto mt-8 grid max-w-xs gap-3 sm:max-w-[27.25rem] sm:grid-cols-2">
             <m.span className="max-sm:w-full" {...enter(titleLines.length + 1)}>
-              <MagneticButton href={hero.primary.href} className="btn btn-feature btn-bright">{hero.primary.label}<Icon name="arrowRight" /></MagneticButton>
+              <a href={hero.portfolioLink.href} className="btn btn-feature btn-bright">{hero.portfolioLink.label}<Icon name="arrowRight" /></a>
             </m.span>
             <m.span className="max-sm:w-full" {...enter(titleLines.length + 2)}>
-              <MagneticButton href={site.quote.href} className="btn btn-feature btn-ghost">{site.quote.label}</MagneticButton>
+              <a href={site.quote.href} className="btn btn-feature btn-ghost">{site.quote.label}</a>
             </m.span>
           </div>
+          <dl aria-label="CodeVanta Labs at a glance" className="hero-proof mx-auto mt-6 grid max-w-xl grid-cols-3">
+            {proofPoints.map(({ label, count }) => (
+              <div key={label} className="grid gap-1 px-1 py-3 sm:px-4 sm:py-4">
+                <dt className="hero-proof-label text-xs uppercase">{label}</dt>
+                <dd className="row-start-1 font-display text-3xl font-bold tabular-nums sm:text-4xl">{count}</dd>
+              </div>
+            ))}
+          </dl>
         </m.div>
       </div>
     </section>

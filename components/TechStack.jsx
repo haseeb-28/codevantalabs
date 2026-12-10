@@ -110,7 +110,6 @@ export default function TechStack() {
           onLostPointerCapture={endDrag}
         >
           <div aria-hidden="true" className="glass-dark pointer-events-none absolute inset-0 rounded-[26px]" />
-          <div aria-hidden="true" className="absolute left-1/2 top-[62%] h-24 w-[70%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(8_145_178/0.16),transparent)] blur-xl" />
           <motion.ul
             aria-label="Technologies we use"
             className="absolute inset-0"

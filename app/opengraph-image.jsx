@@ -17,7 +17,7 @@ export default function OpenGraphImage() {
         flexDirection: 'column',
         justifyContent: 'center',
         padding: 96,
-        background: '#050a18',
+        background: '#000000',
         color: '#f8fafc',
       }}>
         <div style={{ fontSize: 86, fontWeight: 700 }}>{site.name}</div>

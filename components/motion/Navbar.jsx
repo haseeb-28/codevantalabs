@@ -27,6 +27,9 @@ function currentSection() {
 }
 
 export function TopContactBar() {
+  const pathname = usePathname();
+  if (pathname === '/') return null;
+
   return (
     <div className="home-contact-bar glass-dark relative z-40 shrink-0 border-x-0 border-t-0 text-slate-200">
       <div className="mx-auto flex h-full max-w-7xl flex-wrap content-center items-center gap-x-4 gap-y-1 px-3 text-xs sm:px-8">

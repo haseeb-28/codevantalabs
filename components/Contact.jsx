@@ -1,5 +1,4 @@
 import ContactForm from './ContactForm';
-import AmbientOrb from './AmbientOrb';
 import Reveal from './Reveal';
 import Icon from './Icon';
 import SectionHeading from './SectionHeading';
@@ -8,9 +7,6 @@ import { site } from '@/lib/site';
 export default function Contact() {
   return (
     <section id="contact" tabIndex={-1} aria-labelledby="contact-title" className="tech-section relative overflow-clip py-20 lg:py-28">
-      <AmbientOrb
-        className="-right-40 top-10 h-[520px] w-[520px] bg-[radial-gradient(closest-side,rgb(37_99_235/0.12),transparent)]"
-      />
       <div className="relative mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
           <SectionHeading id="contact-title" title={site.quote.label} stacked />

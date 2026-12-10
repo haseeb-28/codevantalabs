@@ -72,7 +72,7 @@ const organization = {
 };
 
 export const viewport = {
-  themeColor: '#050a18',
+  themeColor: '#000000',
   colorScheme: 'light',
 };
 

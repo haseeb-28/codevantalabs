@@ -25,6 +25,7 @@
     "@tailwindcss/postcss": "4.3.3",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.1",
+    "playwright": "^1.65.2",
     "tailwindcss": "4.3.3"
   },
   "engines": {

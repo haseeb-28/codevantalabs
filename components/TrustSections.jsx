@@ -11,10 +11,10 @@ import { motionTokens, revealVariants } from '@/lib/motion';
 export function ClientTrust() {
   const { partners } = homepage.trust;
   return (
-    <section aria-labelledby="client-trust-title" className="tech-section py-8">
+    <section aria-labelledby="client-trust-title" className="tech-section metric-band py-8 sm:py-10">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading id="client-trust-title" title={partners.length ? 'Companies That Trust Us' : 'Selected project disciplines'} stacked compact />
-        <ul className="glass-dark mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 rounded-2xl px-5 py-4 text-center text-sm font-semibold text-slate-300">
+        <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 border-t border-(--site-hairline) pt-5 text-center text-sm font-semibold text-slate-300">
           {partners.length ? partners.map(({ name, logo }) => (
             <li key={name}>
               {logo ? <Image src={logo} alt={name} width={144} height={48} className="h-12 w-36 object-contain" /> : name}
@@ -67,25 +67,23 @@ export function WhyChooseUs() {
 
 export function Testimonials() {
   const { testimonials } = homepage.trust;
+  if (!testimonials.length) return null;
+
   return (
     <section aria-labelledby="feedback-title" className="tech-section py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <SectionHeading id="feedback-title" title={testimonials.length ? 'Client feedback' : 'Explore the work'} />
-        {testimonials.length ? (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {testimonials.map(({ quote, name, role, company }) => (
-              <figure key={quote} className="glass-dark rounded-2xl p-6 sm:p-8">
-                <blockquote className="leading-relaxed">{quote}</blockquote>
-                <figcaption className="mt-5 text-sm text-slate-300">
-                  <span className="font-semibold text-white">{name}</span>
-                  {(role || company) && <span className="block">{[role, company].filter(Boolean).join(', ')}</span>}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        ) : (
-          <a href="#projects" className="link-arrow">Read the case studies <Icon name="arrowRight" /></a>
-        )}
+        <SectionHeading id="feedback-title" title="Client feedback" />
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {testimonials.map(({ quote, name, role, company }) => (
+            <figure key={quote} className="glass-dark rounded-2xl p-6 sm:p-8">
+              <blockquote className="leading-relaxed">{quote}</blockquote>
+              <figcaption className="mt-5 text-sm text-slate-300">
+                <span className="font-semibold text-white">{name}</span>
+                {(role || company) && <span className="block">{[role, company].filter(Boolean).join(', ')}</span>}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
     </section>
   );
