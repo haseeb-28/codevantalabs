@@ -9,13 +9,15 @@ import Icon from './Icon';
 import SectionHeading from './SectionHeading';
 import ProjectPreview from './ProjectPreview';
 import ProjectBook from './book/ProjectBook';
+import { trapDialogTab } from '@/lib/dialog-focus';
+import { useBookSurface } from './book/useBookSurface';
+import { slugFromHash } from './book/libraryNavigation';
 import TiltCard from './TiltCard';
 import { projectGroups, projects } from '@/lib/content';
 import { desktopMotionQuery, motionTokens, settle } from '@/lib/motion';
 
 // Number of grid cards shown before "Show all".
 const INITIAL_COUNT = 3;
-const featuredProjects = projects.filter(({ featured, kind }) => featured && (kind === 'product' || kind === 'client'));
 const desktopSnapshot = () => window.matchMedia(desktopMotionQuery).matches;
 const serverSnapshot = () => false;
 
@@ -107,7 +109,7 @@ function BuiltList({ items, className = '' }) {
 
 function CaseStudyButton({ project, onOpen }) {
   return (
-    <button type="button" className="link-arrow" aria-haspopup="dialog" onClick={() => onOpen(project.id)}>
+    <button type="button" className="link-arrow" aria-haspopup="dialog" onClick={(event) => onOpen(project.id, event.currentTarget)}>
       View Case Study
       <Icon name="arrowRight" className="h-4 w-4" />
       <span className="sr-only">: {project.title}</span>
@@ -176,7 +178,7 @@ function ProjectCard({ project: p, index, tech, highlighted, parallax, onHighlig
 
 // One native <dialog> for all projects: showModal() gives focus trapping,
 // Escape to close and focus return for free.
-function CaseStudyDialog({ project, onClose }) {
+function CaseStudyDialog({ project, onClose, onContact }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -209,6 +211,7 @@ function CaseStudyDialog({ project, onClose }) {
       aria-labelledby="case-title"
       onClose={onClose}
       onKeyDownCapture={(event) => {
+        if (event.key === 'Tab') { trapDialogTab(event); return; }
         if (event.key !== 'Escape') return;
         event.preventDefault();
         close();
@@ -280,7 +283,7 @@ function CaseStudyDialog({ project, onClose }) {
             <a href="#contact" onClick={(event) => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
-              close(() => { window.location.hash = '#contact'; });
+              close(onContact);
             }} className={`btn ${project.liveUrl ? 'btn-ghost' : 'btn-primary'}`}>
               {project.kind === 'concept' ? 'Build something like this' : 'Discuss a similar project'}
             </a>
@@ -295,7 +298,64 @@ function CaseStudyDialog({ project, onClose }) {
 /* Section                                                             */
 /* ------------------------------------------------------------------ */
 
-export default function Projects() {
+const subscribeToInitialHash = () => () => {};
+const readProjectSlug = () => slugFromHash(window.location.hash);
+const noProjectSlug = () => null;
+
+function NoScriptProjectGrid() {
+  const technologies = [...new Set(projects.flatMap(({ stack }) => stack))].sort((a, b) => a.localeCompare(b));
+  const filters = [
+    { id: 'all', label: 'All work' },
+    ...projectGroups.map(({ id, label }, index) => ({ id: `category-${index}`, label, matches: ({ groups }) => groups.includes(id) })),
+    ...technologies.map((name, index) => ({ id: `tech-${index}`, label: name, matches: ({ stack }) => stack.includes(name) })),
+  ];
+  const rules = filters.filter(({ matches }) => matches).map(({ id }) => (
+    `.projects-static-filters:has(#projects-static-${id}:checked) + .projects-static-list > :not([data-filters~="${id}"]) { display: none; }`
+  )).join('\n');
+  const option = ({ id, label }) => (
+    <span key={id}>
+      <input id={`projects-static-${id}`} name="projects-static-filter" type="radio"
+        defaultChecked={id === 'all'} className="sr-only" />
+      <label htmlFor={`projects-static-${id}`} className="chip cursor-pointer">{label}</label>
+    </span>
+  );
+
+  return (
+    <noscript>
+      <style>{rules}</style>
+      <fieldset className="projects-static-filters mb-8">
+        <legend className="mb-3">Filter projects by category or technology</legend>
+        <div className="flex flex-wrap gap-2">{filters.slice(0, projectGroups.length + 1).map(option)}</div>
+        <details className="mt-4">
+          <summary>Filter by technology</summary>
+          <div className="mt-3 flex flex-wrap gap-2">{filters.slice(projectGroups.length + 1).map(option)}</div>
+        </details>
+      </fieldset>
+      <div className="projects-static-list grid gap-6">
+        {projects.map((project) => (
+          <article key={project.id} className="project-card glass-dark rounded-[28px] p-5 sm:p-8"
+            data-filters={filters.filter(({ matches }) => matches?.(project)).map(({ id }) => id).join(' ')}>
+            <Badges project={project} />
+            <h3 className="mt-4 font-display text-3xl font-semibold">{project.title}</h3>
+            <p className="mt-4 text-slate-300">{project.summary}</p>
+            <BuiltList items={project.built} className="mt-4" />
+            <Facts facts={project.facts} className="mt-4" />
+            <p className="mt-4 text-slate-300">{project.stack.join(', ')}</p>
+            <LiveLink href={project.liveUrl} title={project.title} />
+          </article>
+        ))}
+      </div>
+    </noscript>
+  );
+}
+
+export default function Projects({ bookSoundAvailable = false }) {
+  const libraryClose = useRef(null);
+  const caseOpener = useRef(null);
+  const surface = useBookSurface();
+  const initialSlug = useSyncExternalStore(subscribeToInitialHash, readProjectSlug, noProjectSlug);
+  const linkedProject = projects.find(({ slug }) => slug === initialSlug);
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const reduce = usePrefersReducedMotion();
   const parallax = useSyncExternalStore(subscribeDesktop, desktopSnapshot, serverSnapshot);
   const [hoveredTech, setHoveredTech] = useState(null);
@@ -326,6 +386,16 @@ export default function Projects() {
     setGroup('all');
   };
   const openProject = projects.find((p) => p.id === openId) || null;
+  const openCase = (id, opener) => {
+    caseOpener.current = opener;
+    setOpenId(id);
+  };
+  const closeCase = () => {
+    const opener = caseOpener.current;
+    caseOpener.current = null;
+    setOpenId(null);
+    requestAnimationFrame(() => opener?.focus({ preventScroll: true }));
+  };
   const showMore = hiddenCount > 0 && (
     <button type="button" onClick={() => setShowAll(true)} className="btn btn-ghost">
       Show all {filtered.length} projects
@@ -340,11 +410,17 @@ export default function Projects() {
           Products we have shipped, work for clients, and concept builds that show what each of our practices can deliver.
         </SectionHeading>
 
-        {featuredProjects.length > 0 && <ProjectBook entries={featuredProjects} onOpen={setOpenId} />}
+        {(surface !== 'grid' || libraryOpen || linkedProject) && projects.length > 0 && (
+          <ProjectBook projects={projects} onOpen={openCase} libraryCloseRef={libraryClose}
+            onLibraryChange={setLibraryOpen} enhanced={surface === 'book'} initialSlug={linkedProject?.slug}
+            routeReady={surface !== 'server'} soundAvailable={bookSoundAvailable} />
+        )}
 
+        {surface !== 'book' && <div className="projects-grid-surface">
         <h2 id="browse-all-projects" tabIndex={-1} className="mb-6 mt-14 font-display text-3xl font-semibold sm:text-4xl">
           Browse all projects
         </h2>
+        <div className="projects-interactive-grid">
         <div className="mb-8 flex flex-col gap-3">
           <LayoutGroup id="project-filters">
           <div role="group" aria-label="Filter projects by category" className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:px-1">
@@ -379,14 +455,22 @@ export default function Projects() {
           <AnimatePresence mode="popLayout">
             {visible.map((p, index) => (
               <ProjectCard key={p.id} project={p} index={index} tech={tech} parallax={parallax && !reduce} highlighted={!reduce && p.stack.includes(hoveredTech)}
-                onHighlight={setHoveredTech} onTech={toggleTech} onOpen={setOpenId} />
+                onHighlight={setHoveredTech} onTech={toggleTech} onOpen={openCase} />
             ))}
           </AnimatePresence>
         </div>
-        {showMore && <div className="mt-10 flex justify-center">{showMore}</div>}
+        {showMore && <div className="project-grid-show-all mt-10 flex justify-center">{showMore}</div>}
+        </div>
+        <NoScriptProjectGrid />
+        </div>}
       </div>
 
-      <CaseStudyDialog project={openProject} onClose={() => setOpenId(null)} />
+      <span id="past-project-book" className="book-skip-target" tabIndex={-1} />
+      <CaseStudyDialog project={openProject} onClose={closeCase} onContact={() => {
+        const contact = () => { window.location.hash = '#contact'; };
+        if (libraryClose.current) libraryClose.current(contact);
+        else contact();
+      }} />
     </section>
   );
 }

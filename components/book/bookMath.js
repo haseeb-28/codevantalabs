@@ -7,6 +7,8 @@ const clamp = (value) => Math.min(1, Math.max(0, value));
 const ease = cubicBezier(...bookMotion.bezier);
 const angleAt = interpolate(leafPoseStops, leafPoses.map(({ rotateY }) => rotateY));
 
+export const rigidLeafAngle = (turn) => Math.max(-180, angleAt(turn));
+
 export function getLeafProgress(progress, index, count) {
   if (index < 0 || index >= count - 1) return 0;
   return clamp((clamp(progress) * (count - 1) - index) / TURN_FRACTION);

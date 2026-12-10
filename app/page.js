@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import HeroSection from '@/components/hero/HeroSection';
 import Navbar from '@/components/motion/Navbar';
 import AboutSection from '@/components/AboutSection';
@@ -19,7 +21,7 @@ export default function Home() {
         <Services />
         <WhyChooseUs />
         <AiHighlight />
-        <Projects />
+        <Projects bookSoundAvailable={existsSync(join(process.cwd(), 'public', 'sfx', 'page.mp3'))} />
         <Testimonials />
         <TechStack />
         <Contact />

@@ -4,12 +4,12 @@ import ProjectPreview from '../ProjectPreview';
 import { folio } from './bookMath';
 import { plateImage } from './plateImage';
 
-export default function PlatePage({ project, index, folioScale }) {
+export default function PlatePage({ project, index, folioScale, titleId }) {
   const caption = project.caption ?? (!project.image && project.preview ? 'Sample data' : null);
   const image = project.image ? plateImage(project) : null;
 
   return (
-    <div className="book-paper book-plate-page" aria-labelledby={`featured-title-${project.id}`}>
+    <div className="book-paper book-plate-page" aria-labelledby={titleId}>
       {(project.image || project.preview) && (
         <figure className="book-plate">
           {image ? (

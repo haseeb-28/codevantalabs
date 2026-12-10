@@ -2,7 +2,57 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getLeafTurn, getReadableSpread, getSnapDestination, getSpread, getSpreadStop, TURN_FRACTION } from '../components/book/bookMath.js';
 import { bookMotion, leafPoses } from '../lib/bookMotion.js';
-import { projects, techKinds } from '../lib/content.js';
+import { projectGroups, projects, techKinds } from '../lib/content.js';
+import { buildSpreads } from '../components/book/buildSpreads.js';
+import { chooseQuality } from '../components/book/bookQuality.js';
+import { dragDestination, matchesProject, nearestRest, progressForSlider, projectHash, slugFromHash } from '../components/book/libraryNavigation.js';
+
+test('auto quality uses lite for each constrained signal and respects explicit overrides', () => {
+  for (const signals of [{ saveData: true }, { memory: 4 }, { cores: 4 }, { coarse: true }]) {
+    assert.equal(chooseQuality('auto', signals), 'lite');
+    assert.equal(chooseQuality('full', signals), 'full');
+  }
+  assert.equal(chooseQuality(undefined, { memory: 8, cores: 8 }), 'full');
+  assert.equal(chooseQuality('lite', { memory: 16, cores: 16 }), 'lite');
+});
+test('book links round trip and search includes category, technology and key points', () => {
+  const project = projects[0];
+  assert.equal(slugFromHash(projectHash(project.slug)), project.slug);
+  assert.equal(slugFromHash('#contact'), null);
+  assert.equal(matchesProject(project, 'SOFTWARE & SAAS', projectGroups), true);
+  assert.equal(matchesProject(project, 'postgresql', projectGroups), true);
+  assert.equal(matchesProject(project, project.built[0].toUpperCase(), projectGroups), true);
+  assert.equal(matchesProject(project, 'no-such-project-technology', projectGroups), false);
+});
+
+test('scrubber and page drags settle at the nearest pause unless a flick advances a page', () => {
+  const pages = buildSpreads(projects, 'library').length;
+  assert.equal(progressForSlider(0, pages), 0);
+  assert.equal(progressForSlider(5, pages), getSpreadStop(5, pages));
+  assert.equal(nearestRest(progressForSlider(5, pages), pages), 5);
+  assert.equal(dragDestination(progressForSlider(5, pages), pages, 5, -0.7, 0.5), 6);
+  assert.equal(dragDestination(progressForSlider(5, pages), pages, 5, 0.7, 0.5), 4);
+  assert.equal(dragDestination(progressForSlider(5, pages), pages, 5, 0.4, 0.5), 5);
+});
+
+test('the preview caps featured work and the library contains each visible project once', () => {
+  const preview = buildSpreads(projects, 'preview');
+  const library = buildSpreads(projects, 'library');
+  assert.equal(preview.filter(({ project }) => project).length, 5);
+  assert.equal(preview.at(-1).id, 'preview-end');
+  assert.equal(library[0].id, 'contents');
+  assert.deepEqual(library.slice(-2).map(({ id }) => id), ['index', 'start']);
+  const slugs = library.flatMap(({ project }) => project ? [project.slug] : []);
+  assert.equal(slugs.length, projects.length);
+  assert.equal(new Set(slugs).size, projects.length);
+  assert.deepEqual(library.slice(2, 7).map(({ id }) => id), preview.slice(0, 5).map(({ id }) => id));
+  assert.deepEqual(library.filter(({ chapter }) => chapter).map(({ chapter }) => chapter), [
+    { numeral: 'I', title: 'Shipped work', count: 6 },
+    { numeral: 'II', title: 'Concept builds', count: 8 },
+  ]);
+  const unflagged = projects.map((project) => ({ ...project, featured: false }));
+  assert.deepEqual(buildSpreads(unflagged, 'preview').slice(0, 5).map(({ id }) => id), preview.slice(0, 5).map(({ id }) => id));
+});
 
 test('the featured projects are the first six published products or clients and each stack is classified', () => {
   const featured = projects.filter(({ featured }) => featured);

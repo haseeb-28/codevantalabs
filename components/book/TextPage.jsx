@@ -2,8 +2,7 @@ import * as m from 'motion/react-m';
 import { projectGroups, techKinds } from '@/lib/content';
 import { folio } from './bookMath';
 
-export default function TextPage({ project, index, onOpen, enhanced, revealStyle, folioScale, ready = true }) {
-  const titleId = `featured-title-${project.id}`;
+export default function TextPage({ project, index, onOpen, enhanced, revealStyle, folioScale, titleId, ready = true, children }) {
   const category = projectGroups.find(({ id }) => id === project.groups[0])?.label ?? project.category;
   const kind = project.flagship ? 'Flagship' : project.kind === 'client' ? 'Client project' : 'Product';
   const summary = project.summary?.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? project.summary;
@@ -26,7 +25,7 @@ export default function TextPage({ project, index, onOpen, enhanced, revealStyle
           <span className="book-kind">{kind}</span>
         </div>
         <h3 id={titleId} className="book-title">{project.title}</h3>
-        <m.div style={revealStyle} inert={!ready}>
+        <m.div className="book-text-flow" style={revealStyle} inert={!ready}>
           {summary && <p className="book-summary" title={summary}>{summary}</p>}
           <hr className="book-rule" />
           {project.summary && <p className="book-description">{project.summary}</p>}
@@ -39,8 +38,8 @@ export default function TextPage({ project, index, onOpen, enhanced, revealStyle
             <>
               <h4 className="book-stack-title">Built with</h4>
               <dl className="book-stack">
-                {project.stack.map((technology) => (
-                  <div key={technology}>
+              {project.stack.map((technology, index) => (
+                <div key={technology} style={{ '--book-ink-order': index }}>
                     <dt>{technology}</dt>
                     {Object.hasOwn(techKinds, technology) && <dd>{techKinds[technology]}</dd>}
                   </div>
@@ -48,9 +47,10 @@ export default function TextPage({ project, index, onOpen, enhanced, revealStyle
               </dl>
             </>
           )}
-          <button type="button" className="book-case-link" aria-haspopup="dialog" onClick={() => onOpen(project.id)}>
+          <button type="button" className="book-case-link" aria-haspopup="dialog" onClick={(event) => onOpen(project.id, event.currentTarget)}>
             View case study<span className="sr-only"> for {project.title}</span>
           </button>
+          {children}
         </m.div>
       </div>
       <m.span className="book-folio" aria-hidden="true" style={folioScale ? { scale: folioScale } : undefined}>

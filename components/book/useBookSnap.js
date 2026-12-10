@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { animate } from 'motion';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { animate, motionValue } from 'motion';
 import { bookMotion } from '@/lib/bookMotion';
-import { getSnapDestination, getSpreadStop } from './bookMath';
+import { getSnapDestination, getSpread, getSpreadStop } from './bookMath';
 
 const { bezier, snap } = bookMotion;
 
-function measure(track) {
-  const viewport = document.documentElement;
+function measure(track, container) {
+  const viewport = container ?? document.documentElement;
   // Match useScroll's document offsets. Transformed ancestors and fractional rects
   // can otherwise put the stop on the turning side of the boundary.
   let start = 0;
@@ -19,31 +19,42 @@ function measure(track) {
   };
 }
 
-export default function useBookSnap(track, count, enhanced) {
+export default function useBookSnap(track, count, enhanced, container) {
   const animation = useRef(null);
   const writtenY = useRef(0);
   const interrupt = useRef(null);
+  const [landing] = useState(() => motionValue(null));
 
-  const scrollTo = useCallback((destination) => {
+  const stop = useCallback(() => {
     animation.current?.stop();
-    writtenY.current = window.scrollY;
+    animation.current = null;
+    landing.set(null);
+  }, [landing]);
+
+  const scrollTo = useCallback((scroller, destination, duration = snap.duration, landingLeaf = null) => {
+    const read = () => scroller === window ? window.scrollY : scroller.scrollTop;
+    stop();
+    landing.set(landingLeaf);
+    writtenY.current = read();
     animation.current = animate(writtenY.current, Math.round(destination), {
       ease: bezier,
-      duration: snap.duration,
+      duration,
       onUpdate: (top) => {
-        if (Math.abs(window.scrollY - writtenY.current) > snap.pixelTolerance) {
+        if (Math.abs(read() - writtenY.current) > snap.pixelTolerance) {
           interrupt.current?.();
           return;
         }
         writtenY.current = Math.round(top);
-        window.scrollTo({ top: writtenY.current, behavior: 'instant' });
+        scroller.scrollTo({ top: writtenY.current, behavior: 'instant' });
       },
-      onComplete: () => { animation.current = null; },
+      onComplete: () => { animation.current = null; landing.set(null); },
     });
-  }, []);
+  }, [landing, stop]);
 
   useEffect(() => {
     if (!enhanced || count < 2) return;
+    const scroller = container?.current ?? window;
+    const read = () => scroller === window ? window.scrollY : scroller.scrollTop;
     let timer;
     let pointerDown = false;
     let movedWhileHeld = false;
@@ -51,17 +62,17 @@ export default function useBookSnap(track, count, enhanced) {
     const nativeScrollEnd = 'onscrollend' in document;
 
     function settle(event) {
-      if (event && event.target !== window && event.target !== document) return;
-      if (animation.current || pointerDown || document.querySelector('dialog[open]')) return;
-      if (!event?.detail?.lenisScrollEnd && document.documentElement.classList.contains('lenis-smooth')) {
+      if (event && event.target !== scroller && (scroller !== window || event.target !== document)) return;
+      if (animation.current || pointerDown || document.querySelector('.case-dialog[open]') || (!container && document.querySelector('.library-dialog[open]'))) return;
+      if (!container && !event?.detail?.lenisScrollEnd && document.documentElement.classList.contains('lenis-smooth')) {
         if (!event) schedule();
         return;
       }
       clearTimeout(timer);
       interrupted = false;
 
-      const { start, distance } = measure(track.current);
-      const position = window.scrollY - start;
+      const { start, distance } = measure(track.current, container?.current);
+      const position = read() - start;
       if (position <= 0 || position >= distance) return;
 
       const rest = getSnapDestination(position / distance, count);
@@ -71,7 +82,7 @@ export default function useBookSnap(track, count, enhanced) {
       const target = !rest.forward && rest.progress === 0
         ? Math.floor(start)
         : start + Math.max(0, Math.min(distance, rest.progress * distance + inset));
-      scrollTo(target);
+      scrollTo(scroller, target);
     }
 
     function schedule() {
@@ -81,7 +92,7 @@ export default function useBookSnap(track, count, enhanced) {
 
     function onScroll() {
       // Native scrollbar drags do not consistently deliver pointer events to the document.
-      if (animation.current && Math.abs(window.scrollY - writtenY.current) > snap.pixelTolerance) {
+      if (animation.current && Math.abs(read() - writtenY.current) > snap.pixelTolerance) {
         cancel();
       }
       if (pointerDown && !animation.current) movedWhileHeld = true;
@@ -93,8 +104,7 @@ export default function useBookSnap(track, count, enhanced) {
     function cancel() {
       clearTimeout(timer);
       if (animation.current) {
-        animation.current.stop();
-        animation.current = null;
+        stop();
         interrupted = true;
       }
       if (interrupted) schedule();
@@ -115,8 +125,8 @@ export default function useBookSnap(track, count, enhanced) {
     const events = new AbortController();
     const signal = events.signal;
     interrupt.current = cancel;
-    window.addEventListener('scroll', onScroll, { passive: true, signal });
-    if (nativeScrollEnd) window.addEventListener('scrollend', settle, { capture: true, signal });
+    scroller.addEventListener('scroll', onScroll, { passive: true, signal });
+    if (nativeScrollEnd) scroller.addEventListener('scrollend', settle, { capture: true, signal });
     for (const event of ['wheel', 'touchstart', 'touchmove', 'keydown']) {
       window.addEventListener(event, cancel, { capture: true, passive: true, signal });
     }
@@ -129,13 +139,36 @@ export default function useBookSnap(track, count, enhanced) {
       events.abort();
       interrupt.current = null;
       clearTimeout(timer);
-      animation.current?.stop();
-      animation.current = null;
+      stop();
     };
-  }, [count, enhanced, scrollTo, track]);
+  }, [container, count, enhanced, scrollTo, stop, track]);
 
-  return (index) => {
-    const { start, distance } = measure(track.current);
-    scrollTo(start + distance * getSpreadStop(index, count));
-  };
+  function scrub(progress) {
+    const { start, distance } = measure(track.current, container?.current);
+    const scroller = container?.current ?? window;
+    if (progress === undefined) {
+      const position = scroller === window ? window.scrollY : scroller.scrollTop;
+      return distance > 0 ? Math.max(0, Math.min(1, (position - start) / distance)) : 0;
+    }
+    stop();
+    scroller.scrollTo({ top: start + distance * Math.max(0, Math.min(1, progress)), behavior: 'instant' });
+  }
+
+  function goToSpread(index, instant = false) {
+    const { start, distance } = measure(track.current, container?.current);
+    const top = start + distance * getSpreadStop(index, count);
+    const scroller = container?.current ?? window;
+    if (instant) {
+      stop();
+      scroller.scrollTo({ top, behavior: 'instant' });
+      return;
+    }
+    const from = getSpread(scrub(), count);
+    const crossed = Math.abs(from - index);
+    const { base, perSpread, max } = bookMotion.jump;
+    const duration = container ? Math.min(max, base + perSpread * crossed) : snap.duration;
+    scrollTo(scroller, top, duration, container && crossed > 1 ? (index > from ? index - 1 : index) : null);
+  }
+
+  return { goToSpread, scrub, landing };
 }
