@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { useId } from 'react';
 
 /*
   Illustrated interface previews for the project cards and case studies.
@@ -612,6 +613,7 @@ function Chat() {
 }
 
 function Kpi() {
+  const fillId = useId();
   const tiles = [
     ['Revenue', '$1.28M', '+8.4%', true],
     ['Gross margin', '41.2%', '+1.1 pts', true],
@@ -635,7 +637,7 @@ function Kpi() {
             <p className="text-[0.68em] font-medium text-slate-700">Revenue by month</p>
             <svg viewBox="0 0 200 80" preserveAspectRatio="none" className="mt-[0.5em] w-full flex-1" aria-hidden="true">
               <defs>
-                <linearGradient id="kpi-fill" x1="0" x2="0" y1="0" y2="1">
+                <linearGradient id={fillId} x1="0" x2="0" y1="0" y2="1">
                   <stop offset="0" stopColor="#06b6d4" stopOpacity="0.35" />
                   <stop offset="1" stopColor="#06b6d4" stopOpacity="0" />
                 </linearGradient>
@@ -643,7 +645,7 @@ function Kpi() {
               {[20, 40, 60].map((y) => (
                 <line key={y} x1="0" x2="200" y1={y} y2={y} stroke="#e2e8f0" strokeWidth="0.6" />
               ))}
-              <path d="M0 62 L25 55 L50 58 L75 44 L100 47 L125 34 L150 30 L175 22 L200 14 L200 80 L0 80 Z" fill="url(#kpi-fill)" />
+              <path d="M0 62 L25 55 L50 58 L75 44 L100 47 L125 34 L150 30 L175 22 L200 14 L200 80 L0 80 Z" fill={`url(#${fillId})`} />
               <path d="M0 62 L25 55 L50 58 L75 44 L100 47 L125 34 L150 30 L175 22 L200 14" fill="none" stroke="#0891b2" strokeWidth="2" vectorEffect="non-scaling-stroke" />
               <path d="M0 66 L25 63 L50 61 L75 57 L100 52 L125 49 L150 45 L175 41 L200 37" fill="none" stroke="#7c3aed" strokeWidth="1.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
             </svg>

@@ -2,24 +2,30 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, LayoutGroup, motion, useInView, useMotionValue, useMotionValueEvent, useTransform } from 'motion/react';
+import * as m from 'motion/react-m';
 import { usePrefersReducedMotion } from '@/lib/motion-preferences';
 import { useScrollProgress } from '@/lib/scroll';
 import Icon from './Icon';
 import SectionHeading from './SectionHeading';
 import ProjectPreview from './ProjectPreview';
+import ProjectBook from './book/ProjectBook';
 import TiltCard from './TiltCard';
 import { projectGroups, projects } from '@/lib/content';
-import { desktopMotionQuery, motionTokens, revealVariants, revealViewport, settle } from '@/lib/motion';
+import { desktopMotionQuery, motionTokens, settle } from '@/lib/motion';
 
+// Number of grid cards shown before "Show all".
 const INITIAL_COUNT = 3;
+const featuredProjects = projects.filter(({ featured, kind }) => featured && (kind === 'product' || kind === 'client'));
 const desktopSnapshot = () => window.matchMedia(desktopMotionQuery).matches;
 const serverSnapshot = () => false;
 
-function subscribeDesktop(callback) {
-  const media = window.matchMedia(desktopMotionQuery);
+function subscribeMedia(query, callback) {
+  const media = window.matchMedia(query);
   media.addEventListener('change', callback);
   return () => media.removeEventListener('change', callback);
 }
+
+const subscribeDesktop = (callback) => subscribeMedia(desktopMotionQuery, callback);
 
 /* ------------------------------------------------------------------ */
 /* Pieces                                                              */
@@ -59,9 +65,9 @@ function StackPills({ project, tech, onTech, onHighlight }) {
             aria-pressed={tech === t}
             onClick={() => onTech(t)}
             onPointerEnter={(event) => {
-              if (event.pointerType === 'mouse' && window.matchMedia(desktopMotionQuery).matches) onHighlight(t);
+              if (onHighlight && event.pointerType === 'mouse' && window.matchMedia(desktopMotionQuery).matches) onHighlight(t);
             }}
-            onPointerLeave={() => onHighlight(null)}
+            onPointerLeave={() => onHighlight?.(null)}
           >
             {t}
           </button>
@@ -126,13 +132,8 @@ function ProjectCard({ project: p, index, tech, highlighted, parallax, onHighlig
   const nearViewport = useInView(previewRef, { margin: '120px' });
   const previewY = useMotionValue(0);
   const previewRight = index % 2 === 0;
-  return (
-    <motion.article ref={ref} aria-labelledby={`project-${p.id}`} className="project-card glass-dark glass-hover group relative overflow-clip rounded-[28px]" data-highlighted={highlighted || undefined}
-      layout={reduce ? false : 'position'} initial={reduce ? false : 'hidden'} whileInView="visible" viewport={revealViewport}
-      variants={revealVariants} custom={{ direction: previewRight ? 'left' : 'right', delay: (index % INITIAL_COUNT) * motionTokens.stagger }}
-      transition={{ layout: settle }} exit={reduce ? undefined : { opacity: 0, transition: settle }}
-      data-motion-reveal
-    >
+  const card = (
+    <article aria-labelledby={`project-${p.id}`} className="project-card glass-dark glass-hover group relative overflow-clip rounded-[28px]" data-highlighted={highlighted || undefined}>
       {p.flagship && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-linear-to-r from-electric to-royal" />}
       <div className="grid items-center gap-8 p-5 sm:p-8 lg:grid-cols-12 lg:gap-12 lg:p-10">
         <div className={`order-2 min-w-0 lg:col-span-5 ${previewRight ? 'lg:order-1' : ''}`}>
@@ -157,7 +158,15 @@ function ProjectCard({ project: p, index, tech, highlighted, parallax, onHighlig
           </motion.div>
         </div>
       </div>
-    </motion.article>
+    </article>
+  );
+
+  return (
+    <m.div ref={ref} initial={false} layout={reduce ? false : 'position'} transition={{ layout: settle }}
+      exit={reduce ? undefined : { opacity: 0, transition: settle }}
+    >
+      {card}
+    </m.div>
   );
 }
 
@@ -317,6 +326,12 @@ export default function Projects() {
     setGroup('all');
   };
   const openProject = projects.find((p) => p.id === openId) || null;
+  const showMore = hiddenCount > 0 && (
+    <button type="button" onClick={() => setShowAll(true)} className="btn btn-ghost">
+      Show all {filtered.length} projects
+      <span className="text-slate-300">({hiddenCount} more)</span>
+    </button>
+  );
 
   return (
     <section id="projects" tabIndex={-1} aria-labelledby="projects-title" className="tech-section overflow-x-clip py-20 lg:py-28">
@@ -325,6 +340,11 @@ export default function Projects() {
           Products we have shipped, work for clients, and concept builds that show what each of our practices can deliver.
         </SectionHeading>
 
+        {featuredProjects.length > 0 && <ProjectBook entries={featuredProjects} onOpen={setOpenId} />}
+
+        <h2 id="browse-all-projects" tabIndex={-1} className="mb-6 mt-14 font-display text-3xl font-semibold sm:text-4xl">
+          Browse all projects
+        </h2>
         <div className="mb-8 flex flex-col gap-3">
           <LayoutGroup id="project-filters">
           <div role="group" aria-label="Filter projects by category" className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:px-1">
@@ -357,21 +377,13 @@ export default function Projects() {
 
         <div className="relative grid gap-6">
           <AnimatePresence mode="popLayout">
-          {visible.map((p, index) => (
-            <ProjectCard key={p.id} project={p} index={index} tech={tech} parallax={parallax && !reduce} highlighted={!reduce && p.stack.includes(hoveredTech)}
-              onHighlight={setHoveredTech} onTech={toggleTech} onOpen={setOpenId} />
-          ))}
+            {visible.map((p, index) => (
+              <ProjectCard key={p.id} project={p} index={index} tech={tech} parallax={parallax && !reduce} highlighted={!reduce && p.stack.includes(hoveredTech)}
+                onHighlight={setHoveredTech} onTech={toggleTech} onOpen={setOpenId} />
+            ))}
           </AnimatePresence>
         </div>
-
-        {hiddenCount > 0 ? (
-          <div className="mt-10 flex justify-center">
-            <button type="button" onClick={() => setShowAll(true)} className="btn btn-ghost">
-              Show all {filtered.length} projects
-              <span className="text-slate-300">({hiddenCount} more)</span>
-            </button>
-          </div>
-        ) : null}
+        {showMore && <div className="mt-10 flex justify-center">{showMore}</div>}
       </div>
 
       <CaseStudyDialog project={openProject} onClose={() => setOpenId(null)} />
