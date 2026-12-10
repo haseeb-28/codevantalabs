@@ -48,8 +48,8 @@ test('the preview caps featured work and the library contains each visible proje
   assert.deepEqual(library.slice(2, 7).map(({ id }) => id), preview.slice(0, 5).map(({ id }) => id));
   assert.deepEqual(library.filter(({ chapter }) => chapter).map(({ chapter }) => chapter), [
     { numeral: 'I', title: 'Projects', count: 6 },
-    { numeral: 'II', title: 'More projects', count: 8 },
   ]);
+  assert.ok(library.slice(2, -2).every(({ project }) => project));
   const unflagged = projects.map((project) => ({ ...project, featured: false }));
   assert.deepEqual(buildSpreads(unflagged, 'preview').slice(0, 5).map(({ id }) => id), preview.slice(0, 5).map(({ id }) => id));
 });

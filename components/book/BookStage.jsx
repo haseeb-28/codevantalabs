@@ -17,7 +17,7 @@ import { preloadPlate } from './plateImage';
 
 const { fallback, hover, layers, mouse, perspectivePx, scrollSvhPerTurn } = bookMotion;
 
-export default function BookStage({ spreads, enhanced, hasCover = false, inert, container, onOpen, onBrowse, onPrefetch, onSpread, onLand, jumpRef, scrubRef, shellRef, overlay, renderPageTools }) {
+export default function BookStage({ spreads, enhanced, hasCover = false, inert, container, onOpen, onSpread, onLand, jumpRef, scrubRef, shellRef, overlay, renderPageTools }) {
   const track = useRef(null);
   const group = useRef(null);
   const stageId = useId();
@@ -247,12 +247,6 @@ export default function BookStage({ spreads, enhanced, hasCover = false, inert, 
               {spreads.map(({ id }, index) => <span key={id} data-current={spread === index} />)}
             </span>
           </div>
-          {onBrowse && (
-            <>
-              <button type="button" className="book-skip" onClick={onBrowse} onPointerEnter={onPrefetch} onFocus={onPrefetch}>Browse all projects</button>
-              <a className="book-skip" href="#past-project-book">Skip past the book</a>
-            </>
-          )}
         </div>
         <p className="sr-only" aria-live="polite" aria-atomic="true">
           {enhanced && (readable < 0 ? 'Cover: Our Work' : readablePage.project

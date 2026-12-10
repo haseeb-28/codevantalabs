@@ -12,7 +12,6 @@ export function buildSpreads(projects, mode) {
     { id: 'chapter-shipped', chapter: { numeral: 'I', title: 'Projects', count: shipped.length } },
     ...featured.map(projectSpread),
     ...shipped.filter((project) => !featured.includes(project)).map(projectSpread),
-    { id: 'chapter-concepts', chapter: { numeral: 'II', title: 'More projects', count: visible.length - shipped.length } },
     ...visible.filter((project) => !shipped.includes(project)).map(projectSpread),
     { id: 'index' },
     { id: 'start' },

@@ -87,7 +87,7 @@ export default function ProjectBook({ projects, onOpen, libraryCloseRef, onLibra
     <>
       <div ref={preview} className="project-book-preview">
         <BookStage spreads={spreads} enhanced={enhanced} hasCover inert={Boolean(session)}
-          shellRef={shell} jumpRef={jump} onOpen={onOpen} onBrowse={browse} onPrefetch={prefetch} />
+          shellRef={shell} jumpRef={jump} onOpen={onOpen} />
       </div>
       {session && (
         <LibraryBook projects={projects} session={session} source={shell} onOpen={onOpen} soundAvailable={soundAvailable}
