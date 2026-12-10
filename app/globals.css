@@ -281,10 +281,6 @@
     overflow-clip-margin: 0.12em;
   }
 
-  .hero-layer {
-    transition: opacity var(--motion-duration) var(--motion-ease);
-  }
-
   .hero-copy:focus-within, .hero-magnet:focus-visible, [data-motion-reveal]:focus-within {
     opacity: 1 !important;
     transform: none !important;
@@ -465,101 +461,19 @@
     color: var(--site-muted);
   }
 
-  .hero-shot {
-    position: absolute;
-    inset: 0;
+  .hero-background-video {
     opacity: 0;
-    animation: var(--shot-visibility) var(--hero-reel-time) step-end infinite;
   }
 
-  .hero-shot[data-shot="operations"] {
-    --shot-visibility: show-operations;
-    --shot-camera: camera-operations;
+  .hero-background-video[data-playing="true"] {
     opacity: 1;
-  }
-
-  .hero-shot[data-shot="meeting"] {
-    --shot-visibility: show-meeting;
-    --shot-camera: camera-meeting;
-  }
-
-  .hero-shot[data-shot="warehouse"] {
-    --shot-visibility: show-warehouse;
-    --shot-camera: camera-warehouse;
-  }
-
-  .hero-plate {
-    background-position: center;
-    background-size: cover;
-    animation: var(--shot-camera) var(--hero-reel-time) var(--motion-ease) infinite;
-  }
-
-  /* The 25 sampled frames cut at 009 (32%) and 016 (60%). */
-  @keyframes show-operations {
-    0% { opacity: 1; }
-    32%, 100% { opacity: 0; }
-  }
-
-  @keyframes show-meeting {
-    0% { opacity: 0; }
-    32% { opacity: 1; }
-    60%, 100% { opacity: 0; }
-  }
-
-  @keyframes show-warehouse {
-    0% { opacity: 0; }
-    60%, 100% { opacity: 1; }
-  }
-
-  @keyframes camera-operations {
-    0% { transform: translate3d(-2%, 1%, 0) scale(1.2); }
-    32%, 100% { transform: translate3d(0, 0, 0) scale(1.035); }
-  }
-
-  @keyframes camera-meeting {
-    0%, 32% { transform: translate3d(2%, 0, 0) scale(1.12); }
-    60%, 100% { transform: translate3d(-2%, 0, 0) scale(1.12); }
-  }
-
-  @keyframes camera-warehouse {
-    0%, 60% { transform: scale(1.045); }
-    100% { transform: scale(1.17); }
-  }
-
-  .hero-shot[data-shot="warehouse"]::after {
-    content: "";
-    position: absolute;
-    inset: 22% 9% 19% 56%;
-    background: repeating-linear-gradient(to bottom, transparent 0 1.4rem, rgb(255 255 255 / 0.12) 1.4rem 1.48rem);
-    mask-image: radial-gradient(ellipse at center, black, transparent 72%);
-  }
-
-  .hero-stage[data-moving="false"] :is(.hero-shot, .hero-plate) {
-    animation-play-state: paused;
-  }
-
-  .hero-effects canvas { opacity: 0.44; }
-  .hero-effects img { opacity: 0.28; }
-
-  .hero-reel,
-  .hero-effects {
-    filter: grayscale(1);
+    transition: opacity var(--motion-duration) var(--motion-ease);
   }
 
   .hero-scrim {
-    background: rgba(0, 0, 0, 0.78);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hero-shot,
-    .hero-plate,
-    .hero-shot[data-shot="warehouse"]::after {
-      animation: none;
-    }
-
-    .hero-shot:not([data-shot="operations"]) {
-      display: none;
-    }
+    background:
+      linear-gradient(to bottom, rgb(5 10 24 / 0.5), rgb(5 10 24 / 0.75)),
+      rgb(5 10 24 / 0.6);
   }
 
   /* Frosted surfaces use the section's tonal range for the backdrop. */
@@ -2163,7 +2077,7 @@
     .link-arrow svg,
     .home-nav::before,
     .nav-inner,
-    .hero-layer {
+    .hero-background-video[data-playing="true"] {
       transition: none;
     }
     [data-motion-reveal] {
