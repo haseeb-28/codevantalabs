@@ -21,7 +21,7 @@ export default function LibraryScrubber({ pages, current, descriptions, go, scru
       <div className="library-scrubber-dots">
         {pages.map(({ id, project, label }, index) => (
           <button type="button" key={project ? `project-${id}` : id} className="library-scrubber-dot"
-            data-kind={project?.kind ?? 'chapter'} aria-label={descriptions[index]}
+            data-kind={project ? 'project' : 'chapter'} aria-label={descriptions[index]}
             aria-current={index === current ? 'page' : undefined} onClick={() => go(index, false)}>
             <span className="library-tooltip" aria-hidden="true">{project?.title ?? label}</span>
           </button>

@@ -262,10 +262,10 @@ export default function LibraryBook({ projects, session, source, onOpen, onClose
   const pages = spreads.map((spread) => {
     if (spread.project) return spread;
     if (spread.chapter) {
-      const { numeral, title, count } = spread.chapter;
+      const { numeral, title } = spread.chapter;
       const copy = numeral === 'I'
-        ? 'Products we have shipped, work for clients, and concept builds that show what each of our practices can deliver.'
-        : 'This is a concept build: a sample of the kind of system we design in this area, not a delivered client project.';
+        ? 'Explore our projects.'
+        : 'See more of our work across software, AI, and mobile development.';
       return {
         ...spread, label: `${numeral}. ${title}`,
         left: <div className="book-paper book-chapter-mark" aria-hidden="true">
@@ -274,17 +274,16 @@ export default function LibraryBook({ projects, session, source, onOpen, onClose
         right: <div className="book-paper book-chapter-title">
           <span className="book-chapter-numeral" aria-hidden="true">{numeral}</span>
           <h3 className="book-title">{title}</h3>
-          <p>{count} {count === 1 ? 'project' : 'projects'}</p>
           <p>{copy}</p>
         </div>,
       };
     }
     if (spread.id === 'contents') return {
       ...spread, label: 'Contents',
-      left: <Paper title="Selected Work"><p>Products we have shipped, work for clients, and concept builds that show what each of our practices can deliver.</p></Paper>,
+      left: <Paper title="Our Work"><p>Explore our work across software, AI, and mobile development.</p></Paper>,
       right: <Paper title="Contents">
-        {toc('Shipped work', indexed.filter(({ project }) => project.kind !== 'concept'))}
-        {toc('Concept builds', indexed.filter(({ project }) => project.kind === 'concept'))}
+        {toc('Projects', indexed.filter(({ project }) => project.kind !== 'concept'))}
+        {toc('More projects', indexed.filter(({ project }) => project.kind === 'concept'))}
       </Paper>,
     };
     if (spread.id === 'index') {
@@ -361,7 +360,7 @@ export default function LibraryBook({ projects, session, source, onOpen, onClose
           return matching.length > 0 && (
             <button type="button" key={id} className="chip" aria-current={active?.groups[0] === id ? 'page' : undefined}
               data-dimmed={searching && results.length === 0 || undefined} aria-describedby={`library-category-${id}`}
-              onClick={() => go(target.index)}>{label} <span>{searching ? `${results.length}/${matching.length}` : matching.length}</span>
+              onClick={() => go(target.index)}>{label}{searching && <span> {results.length}</span>}
               <span className="library-tooltip" id={`library-category-${id}`} role="tooltip">
                 {target.project.title} · Page {pageNumber(target.index)}
               </span>

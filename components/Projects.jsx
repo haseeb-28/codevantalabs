@@ -44,17 +44,6 @@ function LiveLink({ href, title }) {
   );
 }
 
-function Badges({ project }) {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      {project.flagship ? <span className="badge badge-flagship">Flagship</span> : null}
-      {project.kind === 'client' ? <span className="badge badge-flagship">Client project</span> : null}
-      {project.kind === 'concept' ? <span className="badge badge-concept">Concept</span> : null}
-      <span className="badge">{project.category}</span>
-    </div>
-  );
-}
-
 // Tech pills double as a filter: pressing one shows every project built with it.
 function StackPills({ project, tech, onTech, onHighlight }) {
   return (
@@ -136,10 +125,9 @@ function ProjectCard({ project: p, index, tech, highlighted, parallax, onHighlig
   const previewRight = index % 2 === 0;
   const card = (
     <article aria-labelledby={`project-${p.id}`} className="project-card glass-dark glass-hover group relative overflow-clip rounded-[28px]" data-highlighted={highlighted || undefined}>
-      {p.flagship && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-linear-to-r from-electric to-royal" />}
       <div className="grid items-center gap-8 p-5 sm:p-8 lg:grid-cols-12 lg:gap-12 lg:p-10">
         <div className={`order-2 min-w-0 lg:col-span-5 ${previewRight ? 'lg:order-1' : ''}`}>
-          <Badges project={p} />
+          <p className="text-sm text-slate-300">{p.category}</p>
           <h3 id={`project-${p.id}`} className="mt-5 font-display text-[clamp(2.2rem,4vw,3.2rem)] font-semibold leading-[1] tracking-[-0.01em]">
             {p.title}
           </h3>
@@ -229,7 +217,7 @@ function CaseStudyDialog({ project, onClose, onContact }) {
         <div className="p-5 sm:p-8">
           <div className="flex items-start justify-between gap-3 sm:gap-6">
             <div className="min-w-0">
-              <Badges project={project} />
+              <p className="text-sm text-slate-300">{project.category}</p>
               <h3 id="case-title" className="mt-4 wrap-anywhere font-display text-[clamp(2rem,5vw,2.8rem)] font-semibold leading-[1]">
                 {project.title}
               </h3>
@@ -264,11 +252,6 @@ function CaseStudyDialog({ project, onClose, onContact }) {
                   </li>
                 ))}
               </ul>
-              {project.kind === 'concept' ? (
-                <p className="well mt-8 rounded-2xl p-4 text-sm leading-relaxed text-slate-300">
-                  This is a concept build: a sample of the kind of system we design in this area, not a delivered client project.
-                </p>
-              ) : null}
             </div>
           </div>
 
@@ -335,7 +318,7 @@ function NoScriptProjectGrid() {
         {projects.map((project) => (
           <article key={project.id} className="project-card glass-dark rounded-[28px] p-5 sm:p-8"
             data-filters={filters.filter(({ matches }) => matches?.(project)).map(({ id }) => id).join(' ')}>
-            <Badges project={project} />
+            <p className="text-sm text-slate-300">{project.category}</p>
             <h3 className="mt-4 font-display text-3xl font-semibold">{project.title}</h3>
             <p className="mt-4 text-slate-300">{project.summary}</p>
             <BuiltList items={project.built} className="mt-4" />
@@ -407,7 +390,7 @@ export default function Projects({ bookSoundAvailable = false }) {
     <section id="projects" tabIndex={-1} aria-labelledby="projects-title" className="tech-section overflow-x-clip py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading id="projects-title" title="Projects">
-          Products we have shipped, work for clients, and concept builds that show what each of our practices can deliver.
+          Explore our work across software, AI, and mobile development.
         </SectionHeading>
 
         {(surface !== 'grid' || libraryOpen || linkedProject) && projects.length > 0 && (

@@ -19,7 +19,6 @@ export default function ProjectBook({ projects, onOpen, libraryCloseRef, onLibra
   const handled = useRef(false);
   const [session, setSession] = useState(null);
   const previewSpreads = useMemo(() => buildSpreads(projects, 'preview'), [projects]);
-  const browsable = projects.length - previewSpreads.length + 1;
 
   useEffect(() => {
     if (!enhanced || !window.IntersectionObserver) return;
@@ -59,26 +58,26 @@ export default function ProjectBook({ projects, onOpen, libraryCloseRef, onLibra
     onLibraryChange(true);
   }
 
-  const categories = projectGroups.map(({ id, label }) => ({
-    id, label, count: projects.filter(({ groups }) => groups.includes(id)).length,
-  }));
+  const categories = projectGroups.filter(({ id }) =>
+    projects.some(({ groups }) => groups.includes(id)),
+  );
   const spreads = previewSpreads.map((spread) => spread.project ? spread : {
     ...spread,
     label: 'More projects',
     left: (
       <article className="book-paper book-special-page">
-        <h3 className="book-title">{browsable} more projects inside</h3>
-        <dl className="book-stack">
-          {categories.filter(({ count }) => count > 0).map(({ id, label, count }) => (
-            <div key={id}><dt>{label}</dt><dd>{count}</dd></div>
+        <h3 className="book-title">More Projects Inside</h3>
+        <ul className="book-stack">
+          {categories.map(({ id, label }) => (
+            <li key={id}>{label}</li>
           ))}
-        </dl>
+        </ul>
       </article>
     ),
     right: (
       <div className="book-paper book-special-page book-special-center">
         <button type="button" className="btn btn-primary" onClick={browse} onPointerEnter={prefetch} onFocus={prefetch}>
-          Browse all {browsable} projects
+          Browse all projects
         </button>
       </div>
     ),
@@ -88,7 +87,7 @@ export default function ProjectBook({ projects, onOpen, libraryCloseRef, onLibra
     <>
       <div ref={preview} className="project-book-preview">
         <BookStage spreads={spreads} enhanced={enhanced} hasCover inert={Boolean(session)}
-          shellRef={shell} jumpRef={jump} onOpen={onOpen} onBrowse={browse} browseCount={browsable} onPrefetch={prefetch} />
+          shellRef={shell} jumpRef={jump} onOpen={onOpen} onBrowse={browse} onPrefetch={prefetch} />
       </div>
       {session && (
         <LibraryBook projects={projects} session={session} source={shell} onOpen={onOpen} soundAvailable={soundAvailable}

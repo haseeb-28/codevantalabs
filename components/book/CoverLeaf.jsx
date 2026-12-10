@@ -10,7 +10,7 @@ function CoverFront() {
   return (
     <div className="book-hardcover">
       <Image src="/logo-emblem.webp" alt="" width={97} height={80} loading="lazy" />
-      <span>Selected Work</span>
+      <span>Our Work</span>
     </div>
   );
 }

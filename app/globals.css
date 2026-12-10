@@ -1515,9 +1515,7 @@
     content: '';
   }
 
-  .library-scrubber-dot[data-kind="product"] { color: #76e3ee; }
-  .library-scrubber-dot[data-kind="client"] { color: #b3c6ff; }
-  .library-scrubber-dot[data-kind="concept"] { color: #e9bd7f; }
+  .library-scrubber-dot[data-kind="project"] { color: #76e3ee; }
 
   .library-scrubber-dot[data-kind="chapter"]::before {
     width: 0.16rem;

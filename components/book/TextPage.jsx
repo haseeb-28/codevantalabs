@@ -4,7 +4,6 @@ import { folio } from './bookMath';
 
 export default function TextPage({ project, index, onOpen, enhanced, revealStyle, folioScale, titleId, ready = true, children }) {
   const category = projectGroups.find(({ id }) => id === project.groups[0])?.label ?? project.category;
-  const kind = project.flagship ? 'Flagship' : project.kind === 'client' ? 'Client project' : 'Product';
   const summary = project.summary?.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? project.summary;
 
   return (
@@ -22,7 +21,6 @@ export default function TextPage({ project, index, onOpen, enhanced, revealStyle
       >
         <div className="book-page-meta">
           <p>Nº {folio(index + 1)}{category && ` · ${category}`}</p>
-          <span className="book-kind">{kind}</span>
         </div>
         <h3 id={titleId} className="book-title">{project.title}</h3>
         <m.div className="book-text-flow" style={revealStyle} inert={!ready}>

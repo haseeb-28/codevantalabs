@@ -9,10 +9,10 @@ export function buildSpreads(projects, mode) {
   if (mode === 'preview') return [...featured.map(projectSpread), { id: 'preview-end' }];
   return [
     { id: 'contents' },
-    { id: 'chapter-shipped', chapter: { numeral: 'I', title: 'Shipped work', count: shipped.length } },
+    { id: 'chapter-shipped', chapter: { numeral: 'I', title: 'Projects', count: shipped.length } },
     ...featured.map(projectSpread),
     ...shipped.filter((project) => !featured.includes(project)).map(projectSpread),
-    { id: 'chapter-concepts', chapter: { numeral: 'II', title: 'Concept builds', count: visible.length - shipped.length } },
+    { id: 'chapter-concepts', chapter: { numeral: 'II', title: 'More projects', count: visible.length - shipped.length } },
     ...visible.filter((project) => !shipped.includes(project)).map(projectSpread),
     { id: 'index' },
     { id: 'start' },
